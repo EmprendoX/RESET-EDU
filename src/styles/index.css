@@ -77,6 +77,25 @@
     color: #fff;
   }
 
+  /* Cards con `bg-white` sin borde slate (no las captura el override combinado). */
+  .reset-dark .bg-white {
+    background-color: theme('colors.reset.bg-2');
+  }
+
+  /* Form controls: los <input>/<textarea>/<select> son blancos por defecto del
+     navegador y no llevan clase `bg-white`, así que hay que oscurecerlos aquí. */
+  .reset-dark input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  .reset-dark textarea,
+  .reset-dark select {
+    background-color: theme('colors.reset.bg-3');
+    color: #ffffff;
+    border-color: theme('colors.reset.border');
+  }
+  .reset-dark input::placeholder,
+  .reset-dark textarea::placeholder {
+    color: theme('colors.reset.text-dim');
+  }
+
   .reset-card {
     @apply rounded-2xl border bg-reset-bg-2 shadow-lg;
     border-color: theme('colors.reset.border');
