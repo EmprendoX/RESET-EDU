@@ -82,8 +82,25 @@ export function PublishBar({ courseId, structure }: Props) {
     },
   });
 
+  const status = structure?.course.status;
+  const isPublished = status === 'published';
+
   return (
     <div className="surface-panel space-y-3 p-4">
+      <p className="text-sm text-slate-700">
+        <span className="font-semibold">Estado: </span>
+        {isPublished ? (
+          <span className="text-emerald-700">
+            Publicado — los alumnos ya lo ven en el catálogo.
+          </span>
+        ) : status === 'archived' ? (
+          <span className="text-slate-600">Archivado — no aparece en el catálogo.</span>
+        ) : (
+          <span className="text-amber-700">
+            Borrador — los alumnos todavía no lo ven.
+          </span>
+        )}
+      </p>
       <div className="flex flex-wrap items-center gap-2">
         <Button
           size="sm"
@@ -96,16 +113,24 @@ export function PublishBar({ courseId, structure }: Props) {
           }
           onClick={() => publishMutation.mutate()}
         >
-          Publicar curso
+          {isPublished ? 'Actualizar publicación' : 'Publicar curso'}
         </Button>
         <Button
           size="sm"
           variant="outline"
           loading={draftMutation.isPending}
-          disabled={structure?.course.status === 'draft'}
-          onClick={() => draftMutation.mutate()}
+          disabled={!isPublished}
+          onClick={() => {
+            if (
+              window.confirm(
+                'Al pasarlo a borrador, los alumnos dejarán de ver el curso. ¿Continuar?',
+              )
+            ) {
+              draftMutation.mutate();
+            }
+          }}
         >
-          Marcar borrador
+          Pasar a borrador
         </Button>
       </div>
       {previewIssues.length > 0 ? (

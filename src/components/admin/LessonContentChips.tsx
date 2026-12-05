@@ -55,10 +55,14 @@ export function LessonContentChips({ lesson, className }: Props) {
       {showFile ? <MiniChip icon={File} label="Archivo" /> : null}
       {showText ? <MiniChip icon={AlignLeft} label="Texto" /> : null}
       {showAi ? <MiniChip icon={Bot} label="IA" /> : null}
-      {!showVideo && !showPdf && !showFile && !showText ? (
+      {lesson.file_type !== 'quiz' &&
+      !showVideo &&
+      !showPdf &&
+      !showFile &&
+      !showText ? (
         <span className={chipClass()}>
           <Link2 className="h-3 w-3 text-slate-300" aria-hidden />
-          Sin URLs
+          Sin contenido
         </span>
       ) : null}
     </div>

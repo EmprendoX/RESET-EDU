@@ -15,7 +15,7 @@ export function getAdminSectionTitle(pathname: string): string {
     return 'Editor de lección';
   }
   if (pathname.includes('/builder')) {
-    return 'Constructor';
+    return 'Temario';
   }
   if (/^\/admin\/cursos\/[^/]+$/.test(pathname)) {
     return 'Datos del curso';

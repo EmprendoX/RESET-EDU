@@ -54,12 +54,12 @@ export function CourseBuilderPage() {
           {structure.course.title}
         </Link>
         <ChevronRight className="h-3 w-3" aria-hidden />
-        <span className="text-slate-800">Constructor</span>
+        <span className="text-slate-800">Temario</span>
       </nav>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Constructor
+          Temario del curso
         </h1>
         <AdminPreviewButton courseSlug={structure.course.slug} />
       </div>
