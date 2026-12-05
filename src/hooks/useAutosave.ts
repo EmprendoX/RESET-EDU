@@ -23,7 +23,9 @@ export function useAutosave<T>({
   shouldSave,
 }: Options<T>): { status: AutosaveStatus; flush: () => void } {
   const [status, setStatus] = useState<AutosaveStatus>('idle');
-  const lastSavedRef = useRef<T | undefined>(undefined);
+  // El valor inicial cuenta como ya guardado: abrir una nota no debe
+  // reescribirla (ni moverla arriba en "recientes").
+  const lastSavedRef = useRef<T | undefined>(value);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onSaveRef = useRef(onSave);
   const valueRef = useRef(value);

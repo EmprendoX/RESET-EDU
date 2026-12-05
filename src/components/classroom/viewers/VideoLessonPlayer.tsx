@@ -77,13 +77,29 @@ function toEmbedUrl(raw: string): string | null {
           : 'www.youtube-nocookie.com';
         return `https://${cleanHost}${path}${u.search}`;
       }
+      // youtube.com/shorts/ID y youtube.com/live/ID
+      const short = path.match(/^\/(?:shorts|live)\/([A-Za-z0-9_-]+)/);
+      if (short?.[1]) {
+        return `https://www.youtube-nocookie.com/embed/${short[1]}`;
+      }
       const id = u.searchParams.get('v');
       return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
     }
     if (host === 'vimeo.com' || host.endsWith('vimeo.com')) {
       if (host === 'player.vimeo.com') return raw;
-      const id = u.pathname.split('/').filter(Boolean)[0];
-      return id ? `https://player.vimeo.com/video/${id}` : null;
+      // vimeo.com/ID, vimeo.com/ID/HASH (no listado), vimeo.com/ID?h=HASH,
+      // vimeo.com/channels/x/ID, vimeo.com/manage/videos/ID/HASH…
+      const segments = u.pathname.split('/').filter(Boolean);
+      const idIdx = segments.findIndex((s) => /^\d+$/.test(s));
+      if (idIdx < 0) return null;
+      const id = segments[idIdx];
+      const pathHash = segments[idIdx + 1];
+      const hash =
+        u.searchParams.get('h') ??
+        (pathHash && /^[a-zA-Z0-9]+$/.test(pathHash) ? pathHash : null);
+      return hash
+        ? `https://player.vimeo.com/video/${id}?h=${encodeURIComponent(hash)}`
+        : `https://player.vimeo.com/video/${id}`;
     }
     if (
       host.endsWith('mediadelivery.net') ||

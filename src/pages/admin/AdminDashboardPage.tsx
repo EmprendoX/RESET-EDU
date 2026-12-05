@@ -9,6 +9,7 @@ import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
 import { EmptyState } from '@/components/common/EmptyState';
+import { ErrorState } from '@/components/common/ErrorState';
 
 const DASH_LIST_FILTERS: AdminCourseListFilters = {
   search: '',
@@ -40,6 +41,16 @@ export function AdminDashboardPage() {
     return <LoadingSkeleton variant="sidebar" rows={6} />;
   }
 
+  if (q.isError) {
+    return (
+      <ErrorState
+        title="No pudimos cargar el resumen"
+        description="Revisa tu conexión e inténtalo de nuevo."
+        onRetry={() => void q.refetch()}
+      />
+    );
+  }
+
   const rows = q.data ?? [];
   const drafts = rows.filter((r) => r.status === 'draft').length;
   const published = rows.filter((r) => r.status === 'published').length;
@@ -57,7 +68,7 @@ export function AdminDashboardPage() {
       {rows.length === 0 ? (
         <EmptyState
           title="Sin cursos en el catálogo"
-          description="Crea un curso o restablece los datos seed desde las herramientas de desarrollo."
+          description="Crea tu primer curso desde la sección Cursos."
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">

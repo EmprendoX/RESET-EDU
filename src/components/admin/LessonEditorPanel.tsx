@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useRef, useState } from 'react';
+import { useForm, type FieldPath } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { lessonFormSchema } from '@/lib/admin/lessonFormSchema';
-import type { LessonFormValues } from '@/types/admin';
+import type { LessonFilesPatch, LessonFormValues } from '@/types/admin';
 
 const EMPTY_LESSON_FORM: LessonFormValues = {
   title: '',
@@ -45,31 +45,61 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
     register,
     handleSubmit,
     reset,
+    resetField,
     watch,
-    setValue,
     getValues,
-    formState: { isSubmitting },
+    setError,
+    clearErrors,
+    formState: { isSubmitting, isDirty, errors },
   } = useForm<LessonFormValues>({ defaultValues: EMPTY_LESSON_FORM });
 
+  const [formMessage, setFormMessage] = useState<
+    { kind: 'ok' | 'error'; text: string } | null
+  >(null);
+
+  // Cargamos el formulario una sola vez por lección. Las recargas del curso
+  // (mover de capítulo, subir archivos, guardar) no deben borrar lo que el
+  // admin está escribiendo.
+  const loadedLessonIdRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!q.data) return;
+    if (!q.data || loadedLessonIdRef.current === lessonId) return;
     const l = q.data.lessons.find((x) => x.id === lessonId);
-    if (l) reset(lessonToFormValues(l));
+    if (l) {
+      reset(lessonToFormValues(l));
+      loadedLessonIdRef.current = lessonId;
+      setFormMessage(null);
+    }
   }, [q.data, lessonId, reset]);
+
+  function invalidateLessonQueries(slug?: string) {
+    qc.invalidateQueries({ queryKey: queryKeys.admin.course(courseId) });
+    const s = slug ?? q.data?.course.slug;
+    if (s) {
+      qc.invalidateQueries({ queryKey: queryKeys.course.structureBySlug(s) });
+      qc.invalidateQueries({ queryKey: queryKeys.course.lesson(s, lessonId) });
+    }
+  }
+
+  function onFilesPersisted(patch: LessonFilesPatch) {
+    // El cambio ya está guardado: actualizamos valor y "valor guardado" del
+    // formulario para que no cuente como cambio pendiente.
+    if (patch.pdf_url !== undefined) {
+      resetField('pdf_url', { defaultValue: patch.pdf_url ?? '' });
+    }
+    if (patch.file_url !== undefined) {
+      resetField('file_url', { defaultValue: patch.file_url ?? '' });
+    }
+    if (patch.file_type !== undefined) {
+      resetField('file_type', { defaultValue: patch.file_type });
+    }
+    invalidateLessonQueries();
+  }
 
   const assignMutation = useMutation({
     mutationFn: (placement: { moduleId?: string; sectionId?: string }) =>
       adminCoursesRepo.assignLessonPlacement(courseId, lessonId, placement),
     onSuccess: (structure) => {
-      qc.invalidateQueries({ queryKey: queryKeys.admin.course(courseId) });
-      const slug = structure?.course.slug ?? q.data?.course.slug;
-      if (slug) {
-        qc.invalidateQueries({
-          queryKey: queryKeys.course.structureBySlug(slug),
-        });
-      }
-      const l = structure?.lessons.find((x) => x.id === lessonId);
-      if (l) reset(lessonToFormValues(l));
+      invalidateLessonQueries(structure?.course.slug);
     },
   });
 
@@ -94,9 +124,34 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
   });
 
   async function onSubmit(values: LessonFormValues) {
+    setFormMessage(null);
+    clearErrors();
     const parsed = lessonFormSchema.safeParse(values);
-    if (!parsed.success) return;
-    await saveMutation.mutateAsync(parsed.data);
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        const field = issue.path[0];
+        if (typeof field === 'string') {
+          setError(field as FieldPath<LessonFormValues>, {
+            message: issue.message,
+          });
+        }
+      }
+      setFormMessage({
+        kind: 'error',
+        text: 'No se guardó: revisa los campos marcados en rojo.',
+      });
+      return;
+    }
+    try {
+      await saveMutation.mutateAsync(parsed.data);
+      setFormMessage({ kind: 'ok', text: 'Lección guardada.' });
+    } catch (e) {
+      console.error('[admin] Error al guardar lección', e);
+      setFormMessage({
+        kind: 'error',
+        text: 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.',
+      });
+    }
   }
 
   if (q.isLoading) {
@@ -137,6 +192,9 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
             className="focus-ring mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
             {...register('title')}
           />
+          {errors.title?.message ? (
+            <p className="mt-1 text-xs text-rose-600">{errors.title.message}</p>
+          ) : null}
         </div>
         <div className="md:col-span-2">
           <label className="block text-xs font-medium text-slate-600">
@@ -251,8 +309,8 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
         <LessonAssetUploader
           courseId={courseId}
           lessonId={lessonId}
-          setValue={setValue}
           getValues={getValues}
+          onFilesPersisted={onFilesPersisted}
         />
       </div>
 
@@ -310,14 +368,25 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
         </div>
       ) : null}
 
-      <div className="flex justify-end border-t border-slate-100 pt-4">
+      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
+        {formMessage ? (
+          <p
+            role="status"
+            className={
+              formMessage.kind === 'ok'
+                ? 'text-sm text-emerald-700'
+                : 'text-sm text-rose-600'
+            }
+          >
+            {formMessage.text}
+          </p>
+        ) : isDirty ? (
+          <p className="text-sm text-amber-700">Tienes cambios sin guardar.</p>
+        ) : null}
         <Button type="submit" loading={isSubmitting || saveMutation.isPending}>
           Guardar lección
         </Button>
       </div>
-      {saveMutation.isError ? (
-        <p className="text-xs text-rose-600">No se pudo guardar.</p>
-      ) : null}
     </form>
 
       <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">

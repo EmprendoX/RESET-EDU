@@ -49,7 +49,9 @@ export function ForgotPasswordPage() {
         /\/$/,
         '',
       );
-      const redirectTo = `${base}/login`;
+      // El enlace abre una sesión temporal y lleva a la pantalla donde se fija la
+      // nueva contraseña. Debe estar permitida en Supabase → Auth → Redirect URLs.
+      const redirectTo = `${base}/reset-password`;
       const { error } = await sb.auth.resetPasswordForEmail(trimmed, {
         redirectTo,
       });

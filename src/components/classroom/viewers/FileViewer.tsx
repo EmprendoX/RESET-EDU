@@ -47,7 +47,14 @@ export function FileViewer({ lesson, loading, isError, onRetry }: Props) {
   const hasPdf = Boolean(lesson.pdf_url || lesson.file_url);
   const hasVideo = Boolean(lesson.video_url);
 
-  if (lesson.file_type === 'mixed' || fileType === 'mixed') {
+  // Si el tipo declarado dejaría fuera un video o un PDF que la lección sí
+  // tiene (p. ej. se subió un PDF a una lección de video y el tipo pasó a
+  // `pdf`), lo mostramos todo como mixto en vez de esconder contenido.
+  const hidesContent =
+    ((fileType === 'pdf' || fileType === 'text') && hasVideo) ||
+    ((fileType === 'video' || fileType === 'text') && Boolean(lesson.pdf_url));
+
+  if (lesson.file_type === 'mixed' || fileType === 'mixed' || hidesContent) {
     return (
       <div className="scrollbar-thin flex h-full min-h-0 flex-col gap-6 overflow-y-auto p-4 md:p-6">
         {hasText ? <TextLessonViewer lesson={lesson} embedded /> : null}

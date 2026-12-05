@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, Lock } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { coursesRepo } from '@/lib/courses/coursesRepo';
+import { getOrderedLessons } from '@/lib/courses/orderLessons';
 import { queryKeys } from '@/hooks/queryKeys';
 import { buildLoginUrl } from '@/lib/auth/loginRedirect';
 import { Button } from '@/components/ui/Button';
@@ -84,9 +85,8 @@ export function CourseDetailPage() {
   const hasAccess = row?.hasAccess ?? false;
   const isFree = structure.course.is_free;
 
-  const sortedLessons = [...structure.lessons].sort(
-    (a, b) => a.order_index - b.order_index,
-  );
+  // Mismo orden que el aula (capítulo → sección → orden), también en modulares.
+  const sortedLessons = getOrderedLessons(structure);
 
   const loginHref = buildLoginUrl(
     `/cursos/${slug}`,

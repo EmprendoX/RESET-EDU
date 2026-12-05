@@ -4,6 +4,7 @@ import type {
   AdminCourseListFilters,
   AdminCourseListItemMeta,
   CourseMetadataFormValues,
+  LessonFilesPatch,
   LessonFormValues,
   PublishValidationIssue,
 } from '@/types/admin';
@@ -15,6 +16,7 @@ import {
   upsertStructure,
 } from '@/data/courseCatalogMockStore';
 import { slugify } from '@/lib/admin/slugify';
+import { parsePriceInput } from '@/lib/admin/price';
 import { validateCoursePublish } from '@/lib/admin/publishValidation';
 import { randomDelay } from '@/lib/utils/time';
 import { env } from '@/config/env';
@@ -38,6 +40,7 @@ import {
   sbAdminSetCourseStatus,
   sbAdminUpdateCourseMetadata,
   sbAdminUpdateLesson,
+  sbAdminUpdateLessonFiles,
   sbAdminUpdateModule,
   sbAdminUpdateSection,
 } from '@/lib/courses/adminCoursesSupabase';
@@ -46,12 +49,6 @@ function newEntityId(prefix: string): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 11)}`;
 }
 
-function parsePrice(raw: string): number | undefined {
-  const t = raw.trim();
-  if (!t) return undefined;
-  const n = Number(t.replace(',', '.'));
-  return Number.isFinite(n) ? n : undefined;
-}
 
 function sortStructures(
   structures: CourseStructure[],
@@ -175,7 +172,7 @@ export const adminCoursesRepo = {
     if (slugExists(slug, courseId)) {
       throw new Error('DUPLICATE_SLUG');
     }
-    const price = parsePrice(values.price);
+    const price = parsePriceInput(values.price);
     return replaceStructure(courseId, (prev) => {
       const now = new Date().toISOString();
       return {
@@ -190,7 +187,7 @@ export const adminCoursesRepo = {
           level: values.level,
           cover_image_url: values.cover_image_url.trim(),
           structure_type: values.structure_type,
-          status: values.status,
+          // `status` solo cambia con publishCourse / setCourseStatus.
           is_featured: values.is_featured,
           is_free: values.is_free,
           price: values.is_free ? undefined : price,
@@ -485,6 +482,38 @@ export const adminCoursesRepo = {
         course: { ...prev.course, updated_at: now },
       };
     });
+  },
+
+  /** Guarda solo los archivos de la lección (lo usa el subidor tras subir). */
+  async updateLessonFiles(
+    courseId: string,
+    lessonId: string,
+    patch: LessonFilesPatch,
+  ): Promise<void> {
+    const sb = getSupabase();
+    if (isSupabaseConfigured() && env.useSupabaseData && sb) {
+      return sbAdminUpdateLessonFiles(sb, courseId, lessonId, patch);
+    }
+    await randomDelay(40, 80);
+    replaceStructure(courseId, (prev) => ({
+      ...prev,
+      lessons: prev.lessons.map((l) =>
+        l.id === lessonId
+          ? {
+              ...l,
+              ...(patch.pdf_url !== undefined
+                ? { pdf_url: patch.pdf_url ?? undefined }
+                : {}),
+              ...(patch.file_url !== undefined
+                ? { file_url: patch.file_url ?? undefined }
+                : {}),
+              ...(patch.file_type !== undefined
+                ? { file_type: patch.file_type }
+                : {}),
+            }
+          : l,
+      ),
+    }));
   },
 
   async deleteLesson(

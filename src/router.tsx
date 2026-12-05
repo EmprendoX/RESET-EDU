@@ -7,6 +7,7 @@ import { BusinessProfilePage } from '@/pages/student/BusinessProfilePage';
 import { LandingPage } from '@/pages/public/LandingPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
+import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage';
 import { MyCoursesPage } from '@/pages/student/MyCoursesPage';
 import { NotesPage } from '@/pages/student/NotesPage';
 import { NotFoundPage } from '@/pages/public/NotFoundPage';
@@ -29,6 +30,7 @@ export function AppRouter() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/cursos" element={<CourseCatalogPage />} />
       <Route path="/cursos/:slug" element={<CourseDetailPage />} />
       <Route path="/dashboard" element={<StudentDashboardPage />} />

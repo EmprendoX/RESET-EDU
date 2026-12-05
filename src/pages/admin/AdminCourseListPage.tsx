@@ -8,6 +8,7 @@ import { queryKeys } from '@/hooks/queryKeys';
 import { Button } from '@/components/ui/Button';
 import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
 import { EmptyState } from '@/components/common/EmptyState';
+import { ErrorState } from '@/components/common/ErrorState';
 import { CourseStatusBadge } from '@/components/admin/CourseStatusBadge';
 
 export function AdminCourseListPage() {
@@ -33,12 +34,11 @@ export function AdminCourseListPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mt-1 text-sm text-slate-600">
-            Lista, filtros y acceso al constructor (mock).
+            Lista, filtros y acceso al constructor.
           </p>
           <p className="mt-1 max-w-xl text-xs text-slate-500">
-            Al crear un curso nuevo irás al editor de datos: ahí puedes subir la
-            portada; los archivos de lección se gestionan en cada lección del
-            constructor.
+            Al crear un curso nuevo irás a sus datos (título, portada, precio).
+            Los archivos de cada lección se suben desde el constructor.
           </p>
         </div>
         <Button
@@ -87,6 +87,12 @@ export function AdminCourseListPage() {
 
       {q.isLoading ? (
         <LoadingSkeleton variant="sidebar" rows={6} />
+      ) : q.isError ? (
+        <ErrorState
+          title="No pudimos cargar los cursos"
+          description="Revisa tu conexión e inténtalo de nuevo."
+          onRetry={() => void q.refetch()}
+        />
       ) : q.data?.length === 0 ? (
         <EmptyState
           title="No hay cursos"

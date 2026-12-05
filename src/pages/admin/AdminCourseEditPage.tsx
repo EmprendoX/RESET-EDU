@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronRight, Construction } from 'lucide-react';
-import { AdminCourseMetadataForm } from '@/components/admin/AdminCourseMetadataForm';
+import {
+  AdminCourseMetadataForm,
+  type CourseMetadataSaveResult,
+} from '@/components/admin/AdminCourseMetadataForm';
 import { AdminPreviewButton } from '@/components/admin/AdminPreviewButton';
 import { PublishBar } from '@/components/admin/PublishBar';
 import { adminCoursesRepo } from '@/lib/courses/adminCoursesRepo';
@@ -56,15 +59,25 @@ export function AdminCourseEditPage() {
 
   const structure = q.data;
 
-  async function onSave(values: CourseMetadataFormValues) {
+  async function onSave(
+    values: CourseMetadataFormValues,
+  ): Promise<CourseMetadataSaveResult> {
     try {
       await saveMutation.mutateAsync(values);
+      return { ok: true };
     } catch (e) {
       if (e instanceof Error && e.message === 'DUPLICATE_SLUG') {
-        alert('Ya existe otro curso con ese slug.');
-        return;
+        return {
+          ok: false,
+          field: 'slug',
+          message: 'Ya existe otro curso con ese slug.',
+        };
       }
-      throw e;
+      console.error('[admin] Error al guardar curso', e);
+      return {
+        ok: false,
+        message: 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.',
+      };
     }
   }
 
@@ -109,10 +122,6 @@ export function AdminCourseEditPage() {
         defaultValues={courseToMetadataFormValues(structure.course)}
         onSubmit={onSave}
       />
-
-      {saveMutation.isError && !(saveMutation.error instanceof Error && saveMutation.error.message === 'DUPLICATE_SLUG') ? (
-        <p className="text-sm text-rose-600">Error al guardar.</p>
-      ) : null}
     </div>
   );
 }

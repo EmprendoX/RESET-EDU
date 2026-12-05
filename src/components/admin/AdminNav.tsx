@@ -1,12 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import {
-  BarChart3,
-  BookOpen,
-  FileImage,
-  LayoutDashboard,
-  ScrollText,
-  Users,
-} from 'lucide-react';
+import { BookOpen, FileImage, LayoutDashboard, Users } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -36,14 +29,9 @@ export function AdminNav() {
         <Users className="h-4 w-4 shrink-0" aria-hidden />
         Usuarios
       </NavLink>
-      <NavLink to="/admin/reportes" className={linkClass}>
-        <BarChart3 className="h-4 w-4 shrink-0" aria-hidden />
-        Reportes
-      </NavLink>
-      <NavLink to="/admin/logs" className={linkClass}>
-        <ScrollText className="h-4 w-4 shrink-0" aria-hidden />
-        Logs
-      </NavLink>
+      {/* Reportes y Logs siguen siendo placeholders: sus rutas existen
+          (/admin/reportes, /admin/logs) pero no se muestran en el menú
+          hasta que tengan datos reales. */}
     </nav>
   );
 }

@@ -63,5 +63,6 @@ export function computeCoursePercentage(
   completedCount: number,
 ): number {
   if (totalLessons <= 0) return 0;
-  return Math.round((completedCount / totalLessons) * 100);
+  const pct = Math.round((completedCount / totalLessons) * 100);
+  return Math.min(100, Math.max(0, pct));
 }

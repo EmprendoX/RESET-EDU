@@ -1,6 +1,12 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+} from 'react-router-dom';
 import { ClassroomLayout } from '@/components/classroom/ClassroomLayout';
 import { ClassroomTopbar } from '@/components/classroom/ClassroomTopbar';
 import { CourseSidebar } from '@/components/classroom/CourseSidebar';
@@ -12,7 +18,11 @@ import { LessonNavigation } from '@/components/classroom/progress/LessonNavigati
 import { NotesPanel } from '@/components/classroom/notes/NotesPanel';
 import { AIMentorPanel } from '@/components/classroom/ai/AIMentorPanel';
 import { SelectedTextActionMenu } from '@/components/classroom/notes/SelectedTextActionMenu';
-import { ErrorState, FullScreenSpinner } from '@/components/common';
+import {
+  EmptyState,
+  ErrorState,
+  FullScreenSpinner,
+} from '@/components/common';
 import {
   useCourseStructure,
   useFirstLessonId,
@@ -134,6 +144,11 @@ function ClassroomPageAuthed({
         />
       );
     }
+    // Curso publicado sin lecciones visibles (p. ej. todas en borrador): antes
+    // quedaba un spinner infinito.
+    if (firstLessonQuery.isSuccess && !firstLessonQuery.data) {
+      return <NoLessonsState courseSlug={courseSlug} />;
+    }
     return <FullScreenSpinner label="Cargando aula…" />;
   }
 
@@ -175,6 +190,11 @@ function ClassroomPageInner({
 
   useSelectedText();
   const { createNote } = useNotes({ courseId, lessonId });
+
+  const [completeError, setCompleteError] = useState<string | null>(null);
+  useEffect(() => {
+    setCompleteError(null);
+  }, [lessonId]);
 
   useEffect(() => {
     if (!courseId || !lessonId) return;
@@ -231,13 +251,17 @@ function ClassroomPageInner({
 
   async function handleComplete() {
     if (!lessonId) return;
+    setCompleteError(null);
     try {
       await markCompleted(lessonId);
       if (next) {
         navigate(`/aprender/${courseSlug}/${next.id}`);
       }
-    } catch {
-      /* mock-only: ignore in demo */
+    } catch (err) {
+      console.error('[aula] No se pudo marcar la lección como completada', err);
+      setCompleteError(
+        'No pudimos guardar tu avance. Revisa tu conexión o vuelve a iniciar sesión e inténtalo de nuevo.',
+      );
     }
   }
 
@@ -272,6 +296,21 @@ function ClassroomPageInner({
       }
       content={
         <LessonContentArea lesson={lesson} loading={lessonQuery.isLoading}>
+          {completeError ? (
+            <div
+              role="alert"
+              className="mx-3 mt-3 flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900"
+            >
+              <span>{completeError}</span>
+              <button
+                type="button"
+                className="focus-ring shrink-0 rounded-md px-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100"
+                onClick={() => setCompleteError(null)}
+              >
+                Cerrar
+              </button>
+            </div>
+          ) : null}
           <FileViewer
             lesson={lesson}
             loading={lessonQuery.isLoading}
@@ -336,6 +375,33 @@ function ClassroomPageInner({
         </>
       }
     />
+  );
+}
+
+function NoLessonsState({ courseSlug }: { courseSlug: string }) {
+  return (
+    <div className="flex h-[100dvh] items-center justify-center bg-slate-50 p-6">
+      <div className="max-w-md">
+        <EmptyState
+          title="Este curso aún no tiene lecciones disponibles"
+          description="Estamos preparando el contenido. Vuelve pronto o revisa otros cursos del catálogo."
+        />
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <Link
+            to={`/cursos/${courseSlug}`}
+            className="focus-ring inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+          >
+            Ver ficha del curso
+          </Link>
+          <Link
+            to="/cursos"
+            className="focus-ring inline-flex h-9 items-center rounded-lg bg-brand-600 px-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700"
+          >
+            Ir al catálogo
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Document, Page } from 'react-pdf';
 import {
   ChevronLeft,
@@ -43,7 +43,9 @@ export function PdfViewer({ lesson, embedded }: Props) {
   const [scale, setScale] = useState(1);
   const [loadError, setLoadError] = useState<Error | null>(null);
   const [pageWidth, setPageWidth] = useState<number | null>(null);
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  // Callback ref: el contenedor solo existe cuando la URL ya está lista, así
+  // que medimos cuando aparece (y en cada cambio de tamaño), no al montar.
+  const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
 
   const fileName = useMemo(
     () => getFileNameFromUrl(rawUrl) ?? 'Documento.pdf',
@@ -54,15 +56,21 @@ export function PdfViewer({ lesson, embedded }: Props) {
   const file = useMemo(() => (url ? { url } : null), [url]);
 
   useEffect(() => {
-    function handleResize() {
-      if (!containerRef.current) return;
-      const w = containerRef.current.clientWidth;
-      setPageWidth(Math.min(900, Math.max(280, w - 40)));
+    if (!containerEl) return;
+    function measure() {
+      if (!containerEl) return;
+      const w = containerEl.clientWidth;
+      if (w > 0) setPageWidth(Math.min(900, Math.max(280, w - 40)));
     }
-    handleResize();
-    window.addEventListener('resize', handleResize, { passive: true });
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure, { passive: true });
+      return () => window.removeEventListener('resize', measure);
+    }
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(containerEl);
+    return () => ro.disconnect();
+  }, [containerEl]);
 
   if (!rawUrl) {
     return (
@@ -108,7 +116,7 @@ export function PdfViewer({ lesson, embedded }: Props) {
   }
 
   function requestFullscreen() {
-    const el = containerRef.current;
+    const el = containerEl;
     if (!el) return;
     if (document.fullscreenElement) {
       void document.exitFullscreen();
@@ -119,7 +127,7 @@ export function PdfViewer({ lesson, embedded }: Props) {
 
   return (
     <div
-      ref={containerRef}
+      ref={setContainerEl}
       className={cn(
         'flex h-full min-h-0 flex-col bg-slate-100',
         embedded ? 'rounded-2xl border border-slate-200 bg-white' : '',

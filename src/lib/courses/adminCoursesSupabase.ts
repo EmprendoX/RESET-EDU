@@ -4,22 +4,17 @@ import type {
   AdminCourseListFilters,
   AdminCourseListItemMeta,
   CourseMetadataFormValues,
+  LessonFilesPatch,
   LessonFormValues,
   PublishValidationIssue,
 } from '@/types/admin';
 import { slugify } from '@/lib/admin/slugify';
+import { parsePriceInput } from '@/lib/admin/price';
 import { validateCoursePublishSupabase } from '@/lib/admin/publishValidation';
 import {
   fetchCourseStructureByCourseId,
   isSlugTaken,
 } from '@/lib/courses/coursesSupabaseRead';
-
-function parsePrice(raw: string): number | undefined {
-  const t = raw.trim();
-  if (!t) return undefined;
-  const n = Number(t.replace(',', '.'));
-  return Number.isFinite(n) ? n : undefined;
-}
 
 function isUniqueViolation(err: unknown): boolean {
   return (
@@ -185,7 +180,9 @@ export async function sbAdminUpdateCourseMetadata(
   if (await isSlugTaken(sb, slug, courseId)) {
     throw new Error('DUPLICATE_SLUG');
   }
-  const price = parsePrice(values.price);
+  const price = parsePriceInput(values.price);
+  // `status` no se escribe aquí a propósito: solo cambia con publicar /
+  // marcar borrador, que validan el curso y fijan `published_at`.
   const payload = {
     title: values.title.trim(),
     slug,
@@ -195,7 +192,6 @@ export async function sbAdminUpdateCourseMetadata(
     level: values.level,
     cover_image_url: values.cover_image_url.trim(),
     structure_type: values.structure_type,
-    status: values.status,
     is_featured: values.is_featured,
     is_free: values.is_free,
     price: values.is_free ? null : price ?? null,
@@ -496,6 +492,30 @@ export async function sbAdminUpdateLesson(
   if (error) throw error;
   await bumpCourseUpdatedAt(sb, courseId);
   return fetchCourseStructureByCourseId(sb, courseId);
+}
+
+/**
+ * Guarda solo los campos de archivo de una lección (sin tocar el resto del
+ * formulario). Lo usa el subidor para que un archivo quede asignado en cuanto
+ * termina de subir, aunque el admin no pulse "Guardar lección".
+ */
+export async function sbAdminUpdateLessonFiles(
+  sb: SupabaseClient,
+  courseId: string,
+  lessonId: string,
+  patch: LessonFilesPatch,
+): Promise<void> {
+  const update: Record<string, unknown> = {};
+  if (patch.pdf_url !== undefined) update.pdf_url = patch.pdf_url;
+  if (patch.file_url !== undefined) update.file_url = patch.file_url;
+  if (patch.file_type !== undefined) update.file_type = patch.file_type;
+  if (Object.keys(update).length === 0) return;
+  const { error } = await sb
+    .from('lessons')
+    .update(update)
+    .eq('id', lessonId)
+    .eq('course_id', courseId);
+  if (error) throw error;
 }
 
 export async function sbAdminDeleteLesson(

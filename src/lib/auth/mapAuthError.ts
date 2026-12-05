@@ -46,6 +46,17 @@ export function mapAuthError(error: unknown): string {
     return 'Ese correo ya está registrado. Inicia sesión o usa otro correo.';
   }
 
+  if (lower.includes('should be different from the old password')) {
+    return 'La nueva contraseña debe ser distinta de la anterior.';
+  }
+
+  if (
+    lower.includes('auth session missing') ||
+    lower.includes('session_not_found')
+  ) {
+    return 'Tu enlace venció. Pide uno nuevo desde "¿Olvidaste tu contraseña?".';
+  }
+
   if (
     lower.includes('password') &&
     (lower.includes('weak') || lower.includes('short') || lower.includes('least'))

@@ -26,7 +26,7 @@ type LevelFilter = 'all' | CourseLevel;
  * devueltas por `loadCourseCatalogRows`.
  */
 export function CourseCatalogPage() {
-  const { user, authReady } = useAuth();
+  const { user, authReady, isAuthenticated } = useAuth();
 
   const q = useQuery({
     queryKey: queryKeys.catalog.rowsForUser(user.id, user.role),
@@ -196,7 +196,10 @@ export function CourseCatalogPage() {
             description="Prueba a quitar algún filtro o usar otra búsqueda."
           />
         ) : (
-          <StudentCourseCatalog courses={filtered} />
+          <StudentCourseCatalog
+            courses={filtered}
+            isAuthenticated={isAuthenticated}
+          />
         )}
       </main>
     </div>

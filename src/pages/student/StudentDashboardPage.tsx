@@ -5,7 +5,6 @@ import { useAuth } from '@/hooks/useAuth';
 import { useBusinessProfile } from '@/hooks/useBusinessProfile';
 import { loadCourseCatalogRows } from '@/lib/courses/loadCourseCatalogRows';
 import { notesRepo } from '@/lib/notes/notesRepo';
-import { MOCK_COURSE_SLUG } from '@/data/mockClassroomData';
 import type { Note } from '@/types/notes';
 import type { UserRole } from '@/types/auth';
 import { FullScreenSpinner, LoadingSkeleton } from '@/components/common';
@@ -38,7 +37,12 @@ async function loadDashboard(
 }
 
 function noteHref(note: Note, slugByCourseId: Record<string, string>): string {
-  const slug = slugByCourseId[note.course_id] ?? MOCK_COURSE_SLUG;
+  const slug = slugByCourseId[note.course_id];
+  // Curso que ya no está en el catálogo del alumno (despublicado o sin acceso):
+  // en vez de mandarlo a un curso que no existe, abrimos sus notas de ese curso.
+  if (!slug) {
+    return `/notas/${note.course_id}`;
+  }
   if (note.lesson_id) {
     return `/aprender/${slug}/${note.lesson_id}`;
   }

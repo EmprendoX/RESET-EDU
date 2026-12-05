@@ -122,6 +122,16 @@ export function LoginPage() {
         setErrorMessage(mapAuthError(error));
         return;
       }
+      // Con confirmación de correo activa, Supabase no devuelve error si el
+      // correo ya existe: responde un usuario sin identidades y no envía nada.
+      if (data.user && data.user.identities?.length === 0) {
+        setErrorMessage(
+          'Ya existe una cuenta con ese correo. Inicia sesión o, si no recuerdas tu contraseña, usa "¿Olvidaste tu contraseña?".',
+        );
+        setMode('signin');
+        setPassword('');
+        return;
+      }
       if (data.session) {
         setInfoMessage('Cuenta creada. Vamos a configurar tu negocio.');
         // Onboarding (FR-006): si el usuario no especificó destino, llevamos al

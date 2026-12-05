@@ -42,6 +42,13 @@ export interface LessonFormValues {
   status: LessonStatus;
 }
 
+/** Cambio parcial de archivos de una lección (`null` = quitar). */
+export interface LessonFilesPatch {
+  pdf_url?: string | null;
+  file_url?: string | null;
+  file_type?: FileType;
+}
+
 export interface ReorderIndexEntry {
   id: string;
   order_index: number;

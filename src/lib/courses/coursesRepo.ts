@@ -11,6 +11,7 @@ import {
 } from '@/data/courseCatalogMockStore';
 import { listEnrolledCourseIdsForUser } from '@/data/enrollmentsMockStore';
 import { randomDelay } from '@/lib/utils/time';
+import { getOrderedLessons } from '@/lib/courses/orderLessons';
 import { env } from '@/config/env';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import {
@@ -205,10 +206,7 @@ export const coursesRepo = {
     await randomDelay(100, 200);
     const structure = getStructureBySlug(courseSlug);
     if (!structure || structure.lessons.length === 0) return null;
-    const sorted = [...structure.lessons].sort(
-      (a, b) => a.order_index - b.order_index,
-    );
-    return sorted[0]?.id ?? null;
+    return getOrderedLessons(structure)[0]?.id ?? null;
   },
 };
 

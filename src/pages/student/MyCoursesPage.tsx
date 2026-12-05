@@ -81,7 +81,8 @@ export function MyCoursesPage() {
             Mis cursos
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Tus cursos en curso y completados. ¿Quieres añadir más?{' '}
+            Los cursos a los que tienes acceso: los que te asignaron y los
+            gratuitos. ¿Buscas más?{' '}
             <Link
               to="/cursos"
               className="font-medium text-brand-600 hover:text-brand-700"
@@ -96,8 +97,8 @@ export function MyCoursesPage() {
       <section className="space-y-3">
         {rows.length === 0 ? (
           <EmptyState
-            title="Aún no estás inscrito en ningún curso"
-            description="Cuando un admin te dé acceso a un curso, o cuando empieces uno gratis del catálogo, aparecerá aquí."
+            title="Aún no tienes cursos disponibles"
+            description="Aquí verás los cursos de pago a los que te den acceso y los cursos gratuitos publicados."
             action={
               <Link
                 to="/cursos"

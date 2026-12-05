@@ -23,6 +23,36 @@ const VISITOR_USER: AppUser = {
   role: 'visitor',
 };
 
+/**
+ * Último rol leído por usuario. Si una lectura de `profiles` falla (red,
+ * portátil que despierta…), seguimos usando el rol conocido en vez de bajar
+ * al admin a "student" y sacarlo del panel.
+ */
+const knownRoles = new Map<string, string>();
+
+async function fetchProfileRole(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<string | null> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', userId)
+      .maybeSingle();
+    if (!error) {
+      const role =
+        data && typeof data === 'object' && 'role' in data
+          ? String((data as { role: unknown }).role)
+          : null;
+      if (role) knownRoles.set(userId, role);
+      return role ?? knownRoles.get(userId) ?? null;
+    }
+    console.error('[auth] No se pudo leer el rol del perfil', error);
+  }
+  return knownRoles.get(userId) ?? null;
+}
+
 function mapDbRoleToUserRole(dbRole: string | undefined | null): UserRole {
   if (dbRole === 'course_admin' || dbRole === 'superadmin') return dbRole;
   return 'student';
@@ -91,16 +121,8 @@ export function useAuth(): {
         setIsAuthenticated(false);
         return;
       }
-      const { data } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', session.user.id)
-        .maybeSingle();
+      const roleStr = await fetchProfileRole(supabase, session.user.id);
       if (cancelled) return;
-      const roleStr =
-        data && typeof data === 'object' && 'role' in data
-          ? String((data as { role: unknown }).role)
-          : null;
       setUser(sessionToAppUser(session.user, roleStr));
       setIsAuthenticated(true);
     }

@@ -424,12 +424,19 @@ export function AdminMatriculasPage() {
                           variant="secondary"
                           size="sm"
                           disabled={revokeM.isPending}
-                          onClick={() =>
+                          onClick={() => {
+                            if (
+                              !window.confirm(
+                                `¿Quitar el acceso de ${row.user_email ?? 'esta persona'} a «${row.course_title}»? Dejará de ver el curso de inmediato.`,
+                              )
+                            ) {
+                              return;
+                            }
                             revokeM.mutate({
                               userId: row.user_id,
                               courseId: row.course_id,
-                            })
-                          }
+                            });
+                          }}
                         >
                           Quitar acceso
                         </Button>

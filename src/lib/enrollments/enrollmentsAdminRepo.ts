@@ -117,7 +117,13 @@ export async function grantEnrollment(
     user_id: userId,
     course_id: courseId,
   });
-  if (error) throw error;
+  if (error) {
+    if ((error as { code?: string }).code === '23505') {
+      throw new Error('Esta persona ya tiene acceso a ese curso.');
+    }
+    console.error('[admin] Error al crear matrícula', error);
+    throw new Error('No se pudo dar acceso. Inténtalo de nuevo.');
+  }
 }
 
 export async function revokeEnrollment(

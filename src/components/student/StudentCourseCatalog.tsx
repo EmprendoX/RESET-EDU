@@ -9,11 +9,18 @@ export type CourseCatalogRow = PublishedCatalogRow & {
   continueLessonId: string | null;
 };
 
-function CourseCatalogCard({ row }: { row: CourseCatalogRow }) {
+function CourseCatalogCard({
+  row,
+  isAuthenticated,
+}: {
+  row: CourseCatalogRow;
+  isAuthenticated: boolean;
+}) {
   const href =
     row.continueLessonId != null
       ? `/aprender/${row.slug}/${row.continueLessonId}`
       : `/aprender/${row.slug}`;
+  const notStarted = row.completedLessons === 0 && row.progressPercent === 0;
 
   return (
     <li
@@ -39,17 +46,14 @@ function CourseCatalogCard({ row }: { row: CourseCatalogRow }) {
           <Sparkles className="h-9 w-9 text-slate-300" aria-hidden />
         ) : null}
         {!row.hasAccess ? (
-          <div
-            className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/55 backdrop-blur-[2px]"
-            aria-hidden
-          >
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-slate-800 shadow-md ring-1 ring-slate-200/80">
-              <Lock className="h-5 w-5" aria-hidden />
-            </span>
-            <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-700 ring-1 ring-slate-200/80">
-              Sin acceso
-            </span>
-          </div>
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-amber-900 shadow-sm ring-1 ring-amber-200/80">
+            <Lock className="h-3.5 w-3.5" aria-hidden />
+            Premium
+          </span>
+        ) : row.is_free ? (
+          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-800 shadow-sm ring-1 ring-emerald-200/80">
+            Gratis
+          </span>
         ) : null}
       </div>
 
@@ -63,7 +67,7 @@ function CourseCatalogCard({ row }: { row: CourseCatalogRow }) {
           </p>
         </div>
 
-        {row.hasAccess ? (
+        {row.hasAccess && isAuthenticated ? (
           <div className="mt-auto space-y-2.5">
             <div className="flex justify-between text-xs text-slate-500">
               <span>
@@ -83,27 +87,36 @@ function CourseCatalogCard({ row }: { row: CourseCatalogRow }) {
               to={href}
               className="focus-ring inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 active:bg-brand-800"
             >
-              Continuar
+              {notStarted ? 'Empezar' : 'Continuar'}
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+            </Link>
+          </div>
+        ) : row.hasAccess ? (
+          // Visitante sin sesión viendo un curso gratis: sin barra de progreso.
+          <div className="mt-auto space-y-2">
+            <p className="text-xs text-slate-500">
+              {row.lessonCount} lecciones · Gratis
+            </p>
+            <Link
+              to={`/cursos/${row.slug}`}
+              className="focus-ring inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 active:bg-brand-800"
+            >
+              Empezar gratis
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
             </Link>
           </div>
         ) : (
           <div className="mt-auto space-y-2">
             <p className="mb-1 text-xs leading-relaxed text-slate-500">
-              Este curso no está incluido en tu plan. Cuando tengas acceso podrás
-              estudiarlo aquí mismo.
+              Curso de pago. Revisa la ficha para ver el temario y cómo obtener
+              acceso.
             </p>
-            <span
-              className="focus-ring inline-flex h-9 w-full cursor-not-allowed items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-500"
-              aria-disabled
-            >
-              Bloqueado
-            </span>
             <Link
               to={`/cursos/${row.slug}`}
-              className="focus-ring inline-flex h-9 w-full items-center justify-center rounded-xl border border-brand-200 bg-white px-3 text-xs font-semibold text-brand-800 shadow-sm transition hover:bg-brand-50"
+              className="focus-ring inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-brand-200 bg-white px-3 text-xs font-semibold text-brand-800 shadow-sm transition hover:bg-brand-50"
             >
-              Ver ficha pública
+              Ver detalles del curso
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
             </Link>
           </div>
         )}
@@ -112,7 +125,14 @@ function CourseCatalogCard({ row }: { row: CourseCatalogRow }) {
   );
 }
 
-export function StudentCourseCatalog({ courses }: { courses: CourseCatalogRow[] }) {
+export function StudentCourseCatalog({
+  courses,
+  isAuthenticated = true,
+}: {
+  courses: CourseCatalogRow[];
+  /** `false` en el catálogo público sin sesión: sin progreso ni "Sigue aprendiendo". */
+  isAuthenticated?: boolean;
+}) {
   const yours = courses.filter((c) => c.hasAccess);
   const locked = courses.filter((c) => !c.hasAccess);
 
@@ -127,20 +147,25 @@ export function StudentCourseCatalog({ courses }: { courses: CourseCatalogRow[] 
           <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
-                Tus cursos
+                {isAuthenticated ? 'Tus cursos' : 'Gratis'}
               </p>
               <h2 className="text-xl font-bold tracking-tight text-slate-900">
-                Sigue aprendiendo
+                {isAuthenticated ? 'Sigue aprendiendo' : 'Cursos gratuitos'}
               </h2>
               <p className="mt-1 max-w-2xl text-sm text-slate-600">
-                Entra al aula, marca progreso y usa el mentor IA con el contenido
-                de cada lección.
+                {isAuthenticated
+                  ? 'Entra al aula, marca tu progreso y usa el mentor IA con el contenido de cada lección.'
+                  : 'Crea tu cuenta gratis y empieza hoy. Tu progreso y tus notas se guardan en tu aula.'}
               </p>
             </div>
           </div>
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {yours.map((row) => (
-              <CourseCatalogCard key={row.id} row={row} />
+              <CourseCatalogCard
+                key={row.id}
+                row={row}
+                isAuthenticated={isAuthenticated}
+              />
             ))}
           </ul>
         </section>
@@ -149,20 +174,23 @@ export function StudentCourseCatalog({ courses }: { courses: CourseCatalogRow[] 
       {locked.length > 0 ? (
         <section className="space-y-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-              Catálogo
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-700">
+              Premium
             </p>
             <h2 className="text-xl font-bold tracking-tight text-slate-900">
-              Próximos cursos
+              Cursos de pago
             </h2>
             <p className="mt-1 max-w-2xl text-sm text-slate-600">
-              Así se verá tu escuela cuando amplies el acceso: mismas tarjetas,
-              contenido bloqueado hasta activar el curso.
+              Revisa el temario de cada curso y cómo obtener acceso.
             </p>
           </div>
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {locked.map((row) => (
-              <CourseCatalogCard key={row.id} row={row} />
+              <CourseCatalogCard
+                key={row.id}
+                row={row}
+                isAuthenticated={isAuthenticated}
+              />
             ))}
           </ul>
         </section>

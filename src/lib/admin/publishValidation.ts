@@ -33,6 +33,27 @@ export function validateCoursePublishBase(
       message: 'Añade al menos una lección antes de publicar.',
       severity: 'error',
     });
+  } else {
+    // Los alumnos solo ven lecciones publicadas (RLS `lessons_select_access`).
+    const drafts = lessons.filter((l) => l.status !== 'published');
+    if (drafts.length === lessons.length) {
+      issues.push({
+        code: 'no_published_lessons',
+        message:
+          'Todas las lecciones están en borrador: los alumnos verían el curso vacío. Publica al menos una (Editar lección → Estado: Publicado).',
+        severity: 'error',
+      });
+    } else if (drafts.length > 0) {
+      issues.push({
+        code: 'draft_lessons',
+        message: `${drafts.length} ${
+          drafts.length === 1 ? 'lección está' : 'lecciones están'
+        } en borrador y los alumnos no ${
+          drafts.length === 1 ? 'la verán' : 'las verán'
+        }.`,
+        severity: 'warning',
+      });
+    }
   }
 
   if (course.structure_type === 'modular') {

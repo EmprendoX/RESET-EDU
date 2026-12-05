@@ -12,6 +12,7 @@ import type {
 } from '@/types/course';
 import type { FileType, Lesson, LessonStatus } from '@/types/lesson';
 import type { UserRole } from '@/types/auth';
+import { getOrderedLessons } from '@/lib/courses/orderLessons';
 
 function asRecord(row: unknown): Record<string, unknown> {
   return row && typeof row === 'object' ? (row as Record<string, unknown>) : {};
@@ -387,29 +388,10 @@ export async function fetchFirstLessonIdFromSupabase(
   sb: SupabaseClient,
   courseSlug: string,
 ): Promise<string | null> {
-  const { data: courseRow, error } = await sb
-    .from('courses')
-    .select('id')
-    .eq('slug', courseSlug)
-    .maybeSingle();
-  if (error) throw error;
-  if (!courseRow) return null;
-
-  const courseId = String(asRecord(courseRow).id ?? '');
-
-  const { data: lessons, error: lerr } = await sb
-    .from('lessons')
-    .select('id, order_index')
-    .eq('course_id', courseId)
-    .order('order_index', { ascending: true });
-  if (lerr) throw lerr;
-  if (!lessons?.length) return null;
-
-  const sorted = [...lessons].sort(
-    (a, b) =>
-      Number(asRecord(a).order_index ?? 0) -
-      Number(asRecord(b).order_index ?? 0),
-  );
-  const first = sorted[0];
-  return first ? String(asRecord(first).id ?? '') : null;
+  // Usa la estructura completa (capítulos y secciones) para que en cursos
+  // modulares la "primera lección" sea la del primer capítulo, no la de menor
+  // `order_index` suelto. RLS ya limita las lecciones a las visibles.
+  const structure = await fetchCourseStructureBySlug(sb, courseSlug);
+  if (!structure) return null;
+  return getOrderedLessons(structure)[0]?.id ?? null;
 }

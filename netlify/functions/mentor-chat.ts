@@ -282,27 +282,46 @@ export const handler: Handler = async (event) => {
     .filter(Boolean)
     .join('\n\n');
 
-  const { error: insUserMsg } = await admin.from('ai_messages').insert({
-    thread_id: threadId,
-    role: 'user',
-    content: body.userMessage.trim(),
-  });
-  if (insUserMsg) {
+  const { data: userMsgRow, error: insUserMsg } = await admin
+    .from('ai_messages')
+    .insert({
+      thread_id: threadId,
+      role: 'user',
+      content: body.userMessage.trim(),
+    })
+    .select('id')
+    .single();
+  if (insUserMsg || !userMsgRow) {
     return json(500, { error: 'No se pudo guardar el mensaje.' });
   }
+  const userMsgId = userMsgRow.id as string;
 
-  const { data: threadMsgs } = await admin
+  // Si la IA falla, quitamos la pregunta recién guardada para que el hilo no
+  // quede con un mensaje sin respuesta (el alumno puede reenviarla).
+  async function discardUserMessage() {
+    const { error } = await admin
+      .from('ai_messages')
+      .delete()
+      .eq('id', userMsgId);
+    if (error) console.error('discard user message', error);
+  }
+
+  // Los últimos 40 mensajes (más recientes primero) y luego en orden
+  // cronológico: así la pregunta nueva siempre llega al modelo aunque el hilo
+  // sea largo.
+  const { data: latestMsgs } = await admin
     .from('ai_messages')
     .select('role, content')
     .eq('thread_id', threadId)
-    .order('created_at', { ascending: true })
+    .order('created_at', { ascending: false })
     .limit(40);
+  const threadMsgs = [...(latestMsgs ?? [])].reverse();
 
   const maxChunk = 3500;
   const apiMessages: { role: 'system' | 'user' | 'assistant'; content: string }[] =
     [
       { role: 'system', content: system },
-      ...(threadMsgs ?? []).map((m) => {
+      ...threadMsgs.map((m) => {
         const r = m.role as 'user' | 'assistant';
         return {
           role: r,
@@ -311,29 +330,61 @@ export const handler: Handler = async (event) => {
       }),
     ];
 
-  const openaiRes = await fetch(OPENAI_URL, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${openaiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model,
-      messages: apiMessages,
-      temperature: 0.6,
-      max_tokens: 1800,
-    }),
-  });
+  const friendlyAiError =
+    'El mentor no pudo responder en este momento. Inténtalo de nuevo en unos segundos.';
 
-  if (!openaiRes.ok) {
-    const errText = await openaiRes.text();
-    console.error('openai', openaiRes.status, errText);
-    return json(502, { error: 'El servicio de IA no respondió correctamente.' });
+  // Las funciones síncronas de Netlify cortan a los ~10 s: abortamos antes
+  // para poder responder un error claro y limpiar el hilo.
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 9000);
+  let openaiRes: Response;
+  try {
+    openaiRes = await fetch(OPENAI_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${openaiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        messages: apiMessages,
+        temperature: 0.6,
+        max_tokens: 1000,
+      }),
+      signal: controller.signal,
+    });
+  } catch (err) {
+    clearTimeout(timeout);
+    const aborted = err instanceof Error && err.name === 'AbortError';
+    console.error('openai fetch', aborted ? 'timeout' : err);
+    await discardUserMessage();
+    return json(aborted ? 504 : 502, {
+      error: aborted
+        ? 'El mentor tardó demasiado en responder. Prueba con una pregunta más corta o inténtalo de nuevo.'
+        : friendlyAiError,
+    });
   }
 
-  const completion = (await openaiRes.json()) as {
+  if (!openaiRes.ok) {
+    clearTimeout(timeout);
+    const errText = await openaiRes.text().catch(() => '');
+    console.error('openai', openaiRes.status, errText);
+    await discardUserMessage();
+    return json(502, { error: friendlyAiError });
+  }
+
+  let completion: {
     choices?: { message?: { content?: string } }[];
   };
+  try {
+    completion = (await openaiRes.json()) as typeof completion;
+  } catch (err) {
+    console.error('openai body', err);
+    await discardUserMessage();
+    return json(502, { error: friendlyAiError });
+  } finally {
+    clearTimeout(timeout);
+  }
   const rawAnswer =
     completion.choices?.[0]?.message?.content?.trim() ??
     'No se generó respuesta.';

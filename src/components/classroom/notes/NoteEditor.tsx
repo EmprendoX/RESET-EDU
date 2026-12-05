@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Check, Loader2, Pin, Save, Tag, Trash2, X } from 'lucide-react';
 import type { Note, NoteSource } from '@/types/notes';
 import { Badge } from '@/components/ui/Badge';
@@ -27,16 +27,14 @@ export function NoteEditor({
   onRemove,
   onClose,
 }: Props) {
+  // El editor se monta una vez por nota (`key={note.id}` en NotesPanel), así
+  // que el estado local es la fuente de verdad mientras se edita. No
+  // re-sincronizamos con cada refetch: cada respuesta trae un array `tags`
+  // nuevo y eso pisaba lo que el alumno estaba escribiendo durante un autosave.
   const [title, setTitle] = useState(note.title);
   const [content, setContent] = useState(note.content);
   const [tags, setTags] = useState<string[]>(note.tags);
   const [tagInput, setTagInput] = useState('');
-
-  useEffect(() => {
-    setTitle(note.title);
-    setContent(note.content);
-    setTags(note.tags);
-  }, [note.id, note.title, note.content, note.tags]);
 
   const draft = useMemo(
     () => ({ title, content, tags }),
