@@ -397,12 +397,22 @@ function ClassroomPageInner({
             <NotesPanel courseId={courseId} lessonId={lessonId} />
           }
           mentorContent={
-            <AIMentorPanel
-              courseId={courseId}
-              lessonId={lessonId}
-              course={structure?.course}
-              lesson={lesson}
-            />
+            previewOnly ? (
+              <div className="p-4">
+                <EmptyState
+                  title="Mentor IA"
+                  description="El mentor está disponible cuando tienes acceso al curso completo."
+                  compact
+                />
+              </div>
+            ) : (
+              <AIMentorPanel
+                courseId={courseId}
+                lessonId={lessonId}
+                course={structure?.course}
+                lesson={lesson}
+              />
+            )
           }
         />
       }

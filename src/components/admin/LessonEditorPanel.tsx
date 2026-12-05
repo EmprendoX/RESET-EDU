@@ -201,13 +201,14 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
     }
 
     try {
-      await saveMutation.mutateAsync(parsed.data);
+      // Primero las preguntas: si fallan, la lección no queda como examen vacío.
       if (quizToSave) {
         await quizRepo.save(courseId, lessonId, quizToSave);
         setQuizDraft(quizToSave);
         setQuizSaved(JSON.stringify(quizToSave));
         void qc.invalidateQueries({ queryKey: ['quiz'] });
       }
+      await saveMutation.mutateAsync(parsed.data);
       setFormMessage({
         kind: 'ok',
         text: quizToSave ? 'Lección y examen guardados.' : 'Lección guardada.',

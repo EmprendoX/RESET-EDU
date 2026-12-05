@@ -316,6 +316,18 @@ security definer
 set search_path = public
 as $$
 begin
+  -- Un alumno no puede "mover" una fila de progreso a otra lección o curso
+  -- (p. ej. pasar una lección completada al examen).
+  if tg_op = 'UPDATE'
+     and auth.uid() is not null
+     and not public.is_course_staff()
+     and (new.lesson_id is distinct from old.lesson_id
+          or new.course_id is distinct from old.course_id
+          or new.user_id is distinct from old.user_id) then
+    raise exception 'No se puede cambiar la lección de un registro de progreso.'
+      using errcode = '42501';
+  end if;
+
   if new.status::text = 'completed'
      and (tg_op = 'INSERT' or old.status::text is distinct from 'completed')
      and auth.uid() is not null
@@ -335,5 +347,5 @@ $$;
 revoke execute on function public.lesson_progress_guard_quiz() from public, anon, authenticated;
 
 create trigger lesson_progress_guard_quiz
-before insert or update of status on public.lesson_progress
+before insert or update on public.lesson_progress
 for each row execute function public.lesson_progress_guard_quiz();

@@ -20,12 +20,13 @@ function academyHtml(mode: string): Plugin {
     transformIndexHtml(html) {
       let out = html;
       if (name) {
-        out = out.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(name)}</title>`);
+        out = out.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(name)}</title>`);
       }
       if (description) {
         out = out.replace(
           /(<meta\s+name="description"\s+content=")[^"]*(")/,
-          `$1${escapeHtml(description)}$2`,
+          (_m, open: string, close: string) =>
+            `${open}${escapeHtml(description)}${close}`,
         );
       }
       return out;
