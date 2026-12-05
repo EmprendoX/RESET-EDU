@@ -3,6 +3,21 @@
 @tailwind utilities;
 
 @layer base {
+  /* Color principal (RESET EDU). Se reemplaza si hay VITE_ACADEMY_COLOR. */
+  :root {
+    --brand-50: 238 244 255;
+    --brand-100: 219 231 255;
+    --brand-200: 191 210 255;
+    --brand-300: 148 179 255;
+    --brand-400: 100 137 255;
+    --brand-500: 58 95 255;
+    --brand-600: 31 61 245;
+    --brand-700: 26 48 216;
+    --brand-800: 28 43 174;
+    --brand-900: 29 42 138;
+    --brand-950: 20 26 82;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
   }
@@ -13,8 +28,8 @@
   }
 
   ::selection {
-    background-color: theme('colors.brand.200');
-    color: theme('colors.brand.950');
+    background-color: rgb(var(--brand-200));
+    color: rgb(var(--brand-950));
   }
 }
 

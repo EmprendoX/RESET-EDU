@@ -22,7 +22,9 @@ export function LoginPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { isAuthenticated, authReady } = useAuth();
 
-  const [mode, setMode] = useState<Mode>('signin');
+  const [mode, setMode] = useState<Mode>(() =>
+    searchParams.get('registro') === '1' ? 'signup' : 'signin',
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [infoMessage, setInfoMessage] = useState<string | null>(() =>

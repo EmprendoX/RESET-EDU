@@ -61,7 +61,11 @@ Desde ahí, los demás roles se cambian en **Admin → Usuarios**.
 | `VITE_SUPABASE_ANON_KEY` | anon / publishable key |
 | `VITE_USE_SUPABASE_DATA` | `true` |
 | `VITE_PUBLIC_APP_URL` | `https://tu-dominio.com` |
-| `VITE_ACADEMY_NAME` | Nombre visible de la academia (opcional) |
+| `VITE_ACADEMY_NAME` | Nombre visible de la academia |
+| `VITE_ACADEMY_LOGO_URL` | Logo de la portada (URL https) |
+| `VITE_ACADEMY_COLOR` | Color principal en hex, p. ej. `#0f766e` |
+| `VITE_ACADEMY_DESCRIPTION` | Descripción corta para buscadores |
+| `VITE_ACADEMY_HERO_TITLE` / `_SUBTITLE` / `_BODY` | Textos de la portada |
 | `VITE_USE_MENTOR_API` | `true` para el mentor IA |
 | `SUPABASE_URL` | igual que `VITE_SUPABASE_URL` (solo servidor) |
 | `SUPABASE_SERVICE_ROLE_KEY` | service role key (**solo servidor, nunca en `VITE_*`**) |

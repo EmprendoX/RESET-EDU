@@ -1,3 +1,5 @@
+import { brand } from './brand';
+
 /**
  * Environment configuration.
  *
@@ -20,7 +22,7 @@ function parsePublicAppOrigin(raw: string | undefined): string | null {
 }
 
 export const env = {
-  appName: 'RESET EDU',
+  appName: brand.name,
   isDev: import.meta.env.DEV,
   supabase: {
     url: import.meta.env.VITE_SUPABASE_URL ?? '',

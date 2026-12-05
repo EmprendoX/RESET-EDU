@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { FullScreenSpinner, LoadingSkeleton } from '@/components/common';
 import { ErrorState } from '@/components/common/ErrorState';
 import { buildLoginUrl } from '@/lib/auth/loginRedirect';
+import { brand } from '@/config/brand';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 
 function SectionTitle({
@@ -151,8 +152,8 @@ export function BusinessProfilePage() {
           Perfil de negocio
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Datos que usa el mentor IA para personalizar respuestas (mock local;
-          migrará a Supabase).
+          Datos que usa el mentor IA para darte respuestas aplicadas a tu
+          caso.
         </p>
       </div>
 
@@ -162,7 +163,7 @@ export function BusinessProfilePage() {
           role="status"
         >
           <div>
-            <p className="font-semibold">¡Bienvenido a RESET EDU!</p>
+            <p className="font-semibold">¡Bienvenido a {brand.name}!</p>
             <p className="mt-1 text-xs text-brand-800">
               Completa tu perfil de negocio para que el mentor IA aplique
               cada lección a tu caso real. Solo te tomará un par de minutos.

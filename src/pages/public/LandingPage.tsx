@@ -11,6 +11,7 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { EmptyState } from '@/components/common/EmptyState';
 import { cn } from '@/lib/utils/cn';
 import type { PublishedCourseSummary } from '@/types/course';
+import { brand } from '@/config/brand';
 
 /**
  * FR-001 — Homepage. Hero + cursos destacados + CTAs.
@@ -63,19 +64,15 @@ export function LandingPage() {
       ) : null}
 
       <section className="flex flex-col items-center gap-6 pt-8 text-center">
-        <img
-          src="/Logot_Reset_Order.png"
-          alt="RESET EDU"
-          className="h-20 w-auto"
-        />
+        <img src={brand.logoUrl} alt={brand.name} className="h-20 w-auto" />
         <h1 className="text-balance text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">
-          Resetea la forma en la que aprendes.
+          {brand.heroTitle}
         </h1>
         <p className="text-balance max-w-prose text-lg font-medium text-slate-800 md:text-xl">
-          Ordena tus ideas, enfoca tu energía y convierte cada curso en un plan de acción real.
+          {brand.heroSubtitle}
         </p>
         <p className="text-balance max-w-prose text-base text-slate-600 md:text-lg">
-          Cursos prácticos, herramientas simples y un mentor IA que te ayuda a entender, aplicar y avanzar paso a paso en tus proyectos.
+          {brand.heroBody}
         </p>
 
         {supabaseMode && authReady ? (
@@ -122,7 +119,7 @@ export function LandingPage() {
                     Entrar
                   </Button>
                 </Link>
-                <Link to="/login">
+                <Link to="/login?registro=1">
                   <Button size="lg" variant="outline">
                     Crear cuenta
                   </Button>
@@ -184,32 +181,36 @@ export function LandingPage() {
         <div>
           <h3 className="font-semibold text-slate-900">Cursos prácticos</h3>
           <p className="mt-1 text-sm text-slate-600">
-            Texto, PDF y video, organizados por capítulos para que avances a tu
-            ritmo.
+            Video, PDF, presentaciones y texto, organizados por capítulos para
+            que avances a tu ritmo.
           </p>
         </div>
         <div>
-          <h3 className="font-semibold text-slate-900">Mentor IA aplicado</h3>
+          <h3 className="font-semibold text-slate-900">Mentor IA</h3>
           <p className="mt-1 text-sm text-slate-600">
-            Pregunta a tu mentor sobre la lección actual y aplícalo directamente
-            a tu negocio.
+            Pregunta tus dudas sobre la lección que estás viendo y recibe
+            respuesta al momento.
           </p>
         </div>
         <div>
-          <h3 className="font-semibold text-slate-900">Tu progreso, claro</h3>
+          <h3 className="font-semibold text-slate-900">Exámenes y progreso</h3>
           <p className="mt-1 text-sm text-slate-600">
-            Lleva apuntes, marca lecciones completadas y guarda respuestas IA
-            como notas.
+            Comprueba lo aprendido con exámenes, toma apuntes y ve cuánto te
+            falta para terminar.
           </p>
         </div>
       </section>
 
-      <p className="pb-12 text-center text-xs text-slate-400">
-        ¿Construyendo contenido?{' '}
-        <Link to="/admin" className="text-brand-600 hover:text-brand-700">
-          Panel admin
-        </Link>
-      </p>
+      {user.role === 'course_admin' || user.role === 'superadmin' ? (
+        <p className="pb-12 text-center text-xs text-slate-400">
+          ¿Construyendo contenido?{' '}
+          <Link to="/admin" className="text-brand-600 hover:text-brand-700">
+            Panel admin
+          </Link>
+        </p>
+      ) : (
+        <div className="pb-12" />
+      )}
     </main>
   );
 }

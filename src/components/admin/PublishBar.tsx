@@ -128,9 +128,7 @@ export function PublishBar({ courseId, structure }: Props) {
         <p className="text-xs text-slate-500">Comprobando requisitos…</p>
       ) : (
         <p className="text-xs text-slate-500">
-          {useRemote
-            ? 'Listo para publicar según las reglas del catálogo.'
-            : 'Listo para publicar desde el punto de vista del mock (sin backend).'}
+          Todo listo para publicar.
         </p>
       )}
       {publishMutation.isError ? (

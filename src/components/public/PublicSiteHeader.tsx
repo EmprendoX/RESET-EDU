@@ -3,6 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/Button';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { useState } from 'react';
+import { brand } from '@/config/brand';
 
 /**
  * Navegación mínima para páginas públicas (catálogo, detalle de curso).
@@ -31,7 +32,7 @@ export function PublicSiteHeader() {
           to="/"
           className="text-sm font-semibold text-slate-900 hover:text-brand-700"
         >
-          RESET EDU
+          {brand.name}
         </Link>
         <nav className="flex flex-wrap items-center gap-2 text-sm">
           <Link

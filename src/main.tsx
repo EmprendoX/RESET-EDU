@@ -4,7 +4,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { getSupabase } from '@/lib/supabase/client';
+import { applyBrandTheme } from '@/config/brand';
 import './styles/index.css';
+
+applyBrandTheme();
 
 const queryClient = new QueryClient({
   defaultOptions: {

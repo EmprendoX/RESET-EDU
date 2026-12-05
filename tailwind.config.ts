@@ -5,19 +5,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: '#eef4ff',
-          100: '#dbe7ff',
-          200: '#bfd2ff',
-          300: '#94b3ff',
-          400: '#6489ff',
-          500: '#3a5fff',
-          600: '#1f3df5',
-          700: '#1a30d8',
-          800: '#1c2bae',
-          900: '#1d2a8a',
-          950: '#141a52',
-        },
+        // Color principal de la academia: variables CSS (ver src/styles/index.css
+        // y VITE_ACADEMY_COLOR en src/config/brand.ts).
+        brand: Object.fromEntries(
+          [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((s) => [
+            s,
+            `rgb(var(--brand-${s}) / <alpha-value>)`,
+          ]),
+        ),
         ai: {
           50: '#f5f3ff',
           100: '#ede9fe',
