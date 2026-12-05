@@ -30,18 +30,14 @@ export function VideoLessonPlayer({ lesson, embedded }: Props) {
     );
   }
 
-  return (
-    <div
-      className={cn(
-        'flex h-full min-h-0 flex-col bg-slate-900',
-        embedded ? 'rounded-2xl border border-slate-200 bg-slate-900' : '',
-      )}
-    >
-      <div className="flex items-center gap-2 px-4 py-2.5 text-xs text-slate-200">
-        <Film className="h-3.5 w-3.5 text-slate-300" aria-hidden />
-        <span className="font-medium">{lesson.title}</span>
-      </div>
-      <div className="relative w-full" style={{ aspectRatio: '16 / 9' }}>
+  const vertical = isVerticalVideo(url);
+  const frame = (
+    // Video vertical (YouTube Shorts): angosto y centrado, no estirado a lo ancho.
+    <div className={cn('w-full', vertical && 'mx-auto max-w-[360px]')}>
+      <div
+        className="relative w-full"
+        style={{ aspectRatio: vertical ? '9 / 16' : '16 / 9' }}
+      >
         <iframe
           title={`Video de la lección: ${lesson.title}`}
           src={embedUrl}
@@ -51,6 +47,31 @@ export function VideoLessonPlayer({ lesson, embedded }: Props) {
           className="absolute inset-0 h-full w-full border-0"
         />
       </div>
+    </div>
+  );
+
+  if (embedded) {
+    // Dentro de una lección con varias partes: solo el video, a su alto
+    // completo (título y descripción ya van arriba de la página).
+    return (
+      <div
+        className={cn(
+          'w-full shrink-0 overflow-hidden rounded-2xl bg-slate-900 shadow-sm',
+          vertical && 'mx-auto max-w-[360px]',
+        )}
+      >
+        {frame}
+      </div>
+    );
+  }
+
+  return (
+    <div className="scrollbar-thin flex h-full min-h-0 flex-col overflow-y-auto bg-slate-900">
+      <div className="flex items-center gap-2 px-4 py-2.5 text-xs text-slate-200">
+        <Film className="h-3.5 w-3.5 text-slate-300" aria-hidden />
+        <span className="font-medium">{lesson.title}</span>
+      </div>
+      {frame}
       {lesson.description ? (
         <div className="bg-slate-900 px-4 py-3 text-sm text-slate-200">
           {lesson.description}
@@ -58,6 +79,19 @@ export function VideoLessonPlayer({ lesson, embedded }: Props) {
       ) : null}
     </div>
   );
+}
+
+/** YouTube Shorts se graban en vertical. */
+function isVerticalVideo(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    return (
+      u.hostname.replace(/^www\./, '').endsWith('youtube.com') &&
+      u.pathname.startsWith('/shorts/')
+    );
+  } catch {
+    return false;
+  }
 }
 
 function toEmbedUrl(raw: string): string | null {

@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import type { Lesson } from '@/types/lesson';
-import { detectFileType } from '@/lib/files/fileType';
+import { detectFileType, isPdfPath } from '@/lib/files/fileType';
 import { FileLoadingState } from '@/components/common/FileLoadingState';
 import { FileErrorState } from '@/components/common/FileErrorState';
 import { TextLessonViewer } from './TextLessonViewer';
@@ -48,32 +48,20 @@ export function FileViewer({ lesson, loading, isError, onRetry }: Props) {
     contentText: lesson.content_text,
   });
 
-  const hasText = Boolean(lesson.content_text?.trim());
-  const hasPdf = Boolean(lesson.pdf_url || lesson.file_url);
-  const hasVideo = Boolean(lesson.video_url);
+  const parts = getLessonParts(lesson);
+  const partCount = [
+    parts.hasText,
+    parts.hasVideo,
+    parts.hasPdf,
+    parts.hasOtherFile,
+  ].filter(Boolean).length;
 
-  // Si el tipo declarado dejaría fuera un video o un PDF que la lección sí
-  // tiene (p. ej. se subió un PDF a una lección de video y el tipo pasó a
-  // `pdf`), lo mostramos todo como mixto en vez de esconder contenido.
-  const hidesContent =
-    ((fileType === 'pdf' || fileType === 'text') && hasVideo) ||
-    ((fileType === 'video' || fileType === 'text') && Boolean(lesson.pdf_url));
-
-  if (lesson.file_type === 'mixed' || fileType === 'mixed' || hidesContent) {
-    return (
-      <div className="scrollbar-thin flex h-full min-h-0 flex-col gap-6 overflow-y-auto p-4 md:p-6">
-        {hasText ? <TextLessonViewer lesson={lesson} embedded /> : null}
-        {hasVideo ? <VideoLessonPlayer lesson={lesson} embedded /> : null}
-        {hasPdf ? (
-          <Suspense fallback={<FileLoadingState label="Cargando PDF…" />}>
-            <PdfViewer lesson={lesson} embedded />
-          </Suspense>
-        ) : null}
-        {!hasText && !hasPdf && !hasVideo ? (
-          <UnsupportedFileViewer lesson={lesson} />
-        ) : null}
-      </div>
-    );
+  // Si la lección trae más de una cosa (texto, video, PDF), se muestra todo en
+  // una sola página que se baja con scroll, sin importar el tipo declarado:
+  // así nunca se esconde el texto de una lección de video o de PDF.
+  if (lesson.file_type === 'mixed' || fileType === 'mixed' || partCount > 1) {
+    // key: al cambiar de lección la página empieza arriba, no donde se quedó.
+    return <MixedLessonView key={lesson.id} lesson={lesson} parts={parts} />;
   }
 
   switch (fileType) {
@@ -96,4 +84,75 @@ export function FileViewer({ lesson, loading, isError, onRetry }: Props) {
     default:
       return <UnsupportedFileViewer lesson={lesson} />;
   }
+}
+
+interface LessonParts {
+  hasText: boolean;
+  hasVideo: boolean;
+  hasPdf: boolean;
+  /** Archivo que no es PDF (p. ej. un PPT): se ofrece para abrirlo aparte. */
+  hasOtherFile: boolean;
+}
+
+function getLessonParts(lesson: Lesson): LessonParts {
+  const fileUrl = lesson.file_url?.trim() ?? '';
+  const hasPdf = Boolean(lesson.pdf_url?.trim()) || isPdfPath(fileUrl);
+  return {
+    hasText: Boolean(lesson.content_text?.trim()),
+    hasVideo: Boolean(lesson.video_url?.trim()),
+    hasPdf,
+    hasOtherFile: Boolean(fileUrl) && !hasPdf,
+  };
+}
+
+/**
+ * Lección con varias partes: título, video, texto y PDF, una debajo de otra.
+ * Cada parte ocupa su alto natural (el PDF, un recuadro alto con su propio
+ * scroll) y la página completa se baja con scroll.
+ */
+function MixedLessonView({
+  lesson,
+  parts,
+}: {
+  lesson: Lesson;
+  parts: LessonParts;
+}) {
+  const empty =
+    !parts.hasText && !parts.hasVideo && !parts.hasPdf && !parts.hasOtherFile;
+  return (
+    <div className="scrollbar-thin h-full min-h-0 overflow-y-auto">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
+        <header className="flex flex-col gap-1.5">
+          <h2 className="text-balance text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
+            {lesson.title}
+          </h2>
+          {lesson.description ? (
+            <p className="text-balance text-sm text-slate-600 md:text-base">
+              {lesson.description}
+            </p>
+          ) : null}
+        </header>
+
+        {parts.hasVideo ? <VideoLessonPlayer lesson={lesson} embedded /> : null}
+
+        {parts.hasText ? <TextLessonViewer lesson={lesson} embedded /> : null}
+
+        {parts.hasPdf ? (
+          <div className="h-[80vh] min-h-[480px] shrink-0">
+            <Suspense fallback={<FileLoadingState label="Cargando PDF…" />}>
+              <PdfViewer lesson={lesson} embedded />
+            </Suspense>
+          </div>
+        ) : null}
+
+        {parts.hasOtherFile ? (
+          <div className="shrink-0 rounded-2xl border border-slate-200 bg-white">
+            <UnsupportedFileViewer lesson={lesson} />
+          </div>
+        ) : null}
+
+        {empty ? <UnsupportedFileViewer lesson={lesson} /> : null}
+      </div>
+    </div>
+  );
 }

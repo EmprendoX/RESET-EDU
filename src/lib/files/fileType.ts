@@ -37,6 +37,13 @@ function getExtension(url: string): string | null {
   }
 }
 
+/** ¿Termina en .pdf? Sirve para URLs completas y para rutas del almacenamiento. */
+export function isPdfPath(pathOrUrl: string | undefined): boolean {
+  if (!pathOrUrl) return false;
+  const clean = pathOrUrl.split(/[?#]/)[0].toLowerCase();
+  return clean.endsWith('.pdf');
+}
+
 export function getFileNameFromUrl(url: string | undefined): string | undefined {
   if (!url) return undefined;
   try {

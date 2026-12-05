@@ -7,19 +7,20 @@ interface Props {
 }
 
 export function TextLessonViewer({ lesson, embedded }: Props) {
+  if (embedded) {
+    // Dentro de una lección con varias partes: solo el texto, a su alto
+    // completo (el título ya va arriba de la página).
+    return (
+      <LessonArticle
+        lesson={lesson}
+        className="shrink-0 rounded-2xl border border-slate-200 bg-white px-5 py-5 md:px-8 md:py-7"
+      />
+    );
+  }
+
   return (
-    <div
-      className={cn(
-        'h-full min-h-0 overflow-hidden bg-slate-50',
-        embedded ? '' : 'flex flex-col',
-      )}
-    >
-      <div
-        className={cn(
-          'mx-auto flex h-full w-full max-w-3xl flex-col gap-3 px-4 py-6 md:px-8 md:py-10',
-          embedded ? '' : 'scrollbar-thin overflow-y-auto',
-        )}
-      >
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-slate-50">
+      <div className="scrollbar-thin mx-auto flex h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto px-4 py-6 md:px-8 md:py-10">
         <div className="flex flex-col gap-1">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
             Lección · Texto
@@ -34,18 +35,33 @@ export function TextLessonViewer({ lesson, embedded }: Props) {
           ) : null}
         </div>
 
-        <article
-          data-selectable
-          data-source-type="text"
-          data-lesson-id={lesson.id}
-          className="prose-classroom mt-4 leading-relaxed text-slate-800"
-        >
-          {(lesson.content_text ?? '').split('\n\n').map((block, idx) => (
-            <BlockRenderer key={idx} block={block.trim()} />
-          ))}
-        </article>
+        <LessonArticle lesson={lesson} className="mt-4" />
       </div>
     </div>
+  );
+}
+
+function LessonArticle({
+  lesson,
+  className,
+}: {
+  lesson: Lesson;
+  className?: string;
+}) {
+  return (
+    <article
+      data-selectable
+      data-source-type="text"
+      data-lesson-id={lesson.id}
+      className={cn(
+        'prose-classroom leading-relaxed text-slate-800 [&>*:first-child]:mt-0',
+        className,
+      )}
+    >
+      {(lesson.content_text ?? '').split('\n\n').map((block, idx) => (
+        <BlockRenderer key={idx} block={block.trim()} />
+      ))}
+    </article>
   );
 }
 
@@ -92,7 +108,12 @@ function BlockRenderer({ block }: { block: string }) {
       </ul>
     );
   }
-  return <p className="mt-3 text-base text-slate-800">{renderInline(block)}</p>;
+  // whitespace-pre-line: respeta los saltos de línea que escribió el admin.
+  return (
+    <p className="mt-3 whitespace-pre-line text-base text-slate-800">
+      {renderInline(block)}
+    </p>
+  );
 }
 
 function renderInline(text: string): React.ReactNode {
