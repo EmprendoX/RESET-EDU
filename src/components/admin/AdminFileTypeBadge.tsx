@@ -8,6 +8,7 @@ const LABELS: Record<FileType, string> = {
   text: 'Texto',
   mixed: 'Mixto',
   unsupported: 'Archivo',
+  quiz: 'Examen',
 };
 
 const STYLES: Record<FileType, string> = {
@@ -17,6 +18,7 @@ const STYLES: Record<FileType, string> = {
   text: 'border-slate-200 bg-slate-50 text-slate-800',
   mixed: 'border-sky-200 bg-sky-50 text-sky-900',
   unsupported: 'border-slate-200 bg-white text-slate-700',
+  quiz: 'border-emerald-200 bg-emerald-50 text-emerald-800',
 };
 
 interface Props {

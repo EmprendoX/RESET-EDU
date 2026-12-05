@@ -45,7 +45,8 @@ function parseFileType(v: unknown): FileType {
     v === 'pptx' ||
     v === 'text' ||
     v === 'mixed' ||
-    v === 'unsupported'
+    v === 'unsupported' ||
+    v === 'quiz'
   ) {
     return v;
   }

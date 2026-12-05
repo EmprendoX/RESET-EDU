@@ -137,6 +137,7 @@ export function ClassroomTopbar({
             isCompleted={isCompleted}
             isCompleting={isCompleting}
             onComplete={onComplete}
+            requiresQuiz={lesson?.file_type === 'quiz'}
             size="sm"
           />
         </div>

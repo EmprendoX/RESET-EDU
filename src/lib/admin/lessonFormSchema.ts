@@ -7,6 +7,7 @@ const fileTypes = z.enum([
   'text',
   'mixed',
   'unsupported',
+  'quiz',
 ]);
 
 export const lessonFormSchema = z.object({

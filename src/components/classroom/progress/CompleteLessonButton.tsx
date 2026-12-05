@@ -1,4 +1,4 @@
-import { Check, CheckCircle2 } from 'lucide-react';
+import { Check, CheckCircle2, ListChecks } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 interface Props {
@@ -7,6 +7,8 @@ interface Props {
   onComplete: () => void;
   size?: 'sm' | 'md';
   hideLabelOnMobile?: boolean;
+  /** Lección de examen: se completa al aprobar, no a mano. */
+  requiresQuiz?: boolean;
 }
 
 export function CompleteLessonButton({
@@ -15,6 +17,7 @@ export function CompleteLessonButton({
   onComplete,
   size = 'md',
   hideLabelOnMobile,
+  requiresQuiz,
 }: Props) {
   if (isCompleted) {
     return (
@@ -26,6 +29,21 @@ export function CompleteLessonButton({
       >
         <span className={hideLabelOnMobile ? 'hidden md:inline' : undefined}>
           Lección completada
+        </span>
+      </Button>
+    );
+  }
+  if (requiresQuiz) {
+    return (
+      <Button
+        variant="outline"
+        size={size}
+        disabled
+        title="Esta lección se completa al aprobar el examen"
+        leftIcon={<ListChecks className="h-4 w-4" />}
+      >
+        <span className={hideLabelOnMobile ? 'hidden md:inline' : undefined}>
+          Aprueba el examen
         </span>
       </Button>
     );

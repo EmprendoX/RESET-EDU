@@ -3,10 +3,14 @@
 Frontend del Aula Inteligente para una plataforma SaaS de cursos con mentor IA.
 Stack: **React 18 + TypeScript + Tailwind + Vite**.
 
-> Esta versión del proyecto contiene **solo el frontend del Aula** funcionando con
-> **mock data**. Supabase, OpenAI y Netlify Functions **no están conectados**.
-> Toda la capa de datos pasa por `repos` y un `mentorClient` con firmas
-> estables, listos para conectar al backend en una fase posterior.
+> Funciona en dos modos: **demo** (datos de ejemplo en el navegador, sin base de
+> datos) y **real** (Supabase + mentor IA vía Netlify Functions). Para montar una
+> academia nueva en su propio proyecto y dominio sigue
+> [docs/INSTALACION.md](docs/INSTALACION.md). Toda la capa de datos pasa por
+> `repos` que eligen el modo según `VITE_USE_SUPABASE_DATA`.
+>
+> Incluye cursos lineales o por capítulos, lecciones de texto/PDF/video/PPT,
+> exámenes de opción múltiple opcionales, notas, progreso y mentor IA.
 
 ---
 

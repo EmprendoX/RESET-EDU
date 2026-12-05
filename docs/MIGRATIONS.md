@@ -1,65 +1,35 @@
-# Migraciones — Estado y deriva
+# Migraciones
 
-> Última revisión: 2026-05-09. Auditado vía `mcp__supabase__list_migrations`
-> + `pg_proc` y comparado contra `supabase/migrations/`.
+Cómo instalar: ver [INSTALACION.md](INSTALACION.md) (`npm run db:install`).
 
-## Migraciones registradas en Supabase remoto
+> 2026-12-05: el proyecto de Supabase anterior se dejó de usar. La academia se
+> instala en un proyecto nuevo, desde cero, con estos archivos. La historia de
+> "deriva" del proyecto anterior ya no aplica.
 
-| Versión | Nombre |
-|---|---|
-| `20260508114256` | `storage_lesson_files_private` |
-| `20260508185557` | `storage_course_covers_public` |
-| `20260508190038` | `storage_course_covers_no_listing` |
+| Archivo | Qué hace |
+| --- | --- |
+| `001_initial_schema.sql` | Tipos, tablas base, RLS inicial, perfil al registrarse |
+| `002_course_lesson_count.sql` | Conteo de lecciones publicadas por curso (catálogo) |
+| `003_rls_preview_lesson_assets_and_hardening.sql` | `lesson_assets`, lecciones de muestra visibles, temario público |
+| `004_storage_lesson_files_private.sql` | Bucket privado `lesson-files` + lectura por acceso al curso |
+| `005_grant_has_course_access_rpc.sql` | Permiso para `has_course_access` |
+| `006_admin_superadmin_split.sql` | Roles `course_admin` / `superadmin`, `activity_logs`, RPCs de matrículas |
+| `007_revoke_admin_rpcs_anon.sql` | Quita RPCs de admin a visitantes |
+| `008_admin_set_user_role.sql` | RPC para cambiar roles (solo superadmin) |
+| `009_lesson_type_quiz.sql` | Nuevo tipo de lección `quiz` (va sola por regla de Postgres) |
+| `010_lesson_quizzes.sql` | Exámenes: preguntas, intentos, calificación en servidor |
+| `011_storage_course_covers.sql` | Bucket público `course-covers` para portadas (sin listado) |
+| `012_profiles_hardening.sql` | Primer superadmin desde SQL, correo protegido y sincronizado |
 
-## Migraciones en disco (`supabase/migrations/`)
+## Exámenes (010) en breve
 
-| Archivo | Estado |
-|---|---|
-| `001_initial_schema.sql` | ✅ aplicada (schema y tablas existen) |
-| `002_course_lesson_count.sql` | ✅ aplicada (columna `courses.lesson_count` y trigger `lessons_touch_course_lesson_count` existen) |
-| `003_rls_preview_lesson_assets_and_hardening.sql` | ✅ aplicada (políticas activas) |
-| `004_storage_lesson_files.sql` | ✅ registrada como `20260508114256` |
-| `005_grant_has_course_access_rpc.sql` | ✅ aplicada (función `has_course_access` existe) |
-| `006_admin_superadmin_split.sql` | ✅ aplicada (`is_superadmin`, `is_course_staff`, `admin_list_enrollments`, `admin_search_profiles_by_email`, trigger `profiles_enforce_role_change` y `activity_logs` existen) |
+- `lesson_quizzes` guarda preguntas y respuesta correcta; solo el staff la lee.
+- El alumno usa `get_lesson_quiz` (sin respuestas) y `submit_lesson_quiz`
+  (califica en el servidor, guarda el intento y completa la lección si aprueba).
+- Un alumno no puede marcar a mano como completada una lección de examen.
 
-## Deriva detectada
+## Probadas
 
-Los archivos `001`, `002`, `003`, `005` y `006` se aplicaron al proyecto remoto
-(funciones, columnas y políticas existen) pero **no figuran en
-`supabase_migrations.schema_migrations`**. Esto sucede cuando se ejecuta el
-SQL desde el editor del dashboard de Supabase en lugar de `supabase db push`.
-
-**Riesgo**: el siguiente `supabase db push` intentará reaplicar todas las
-migraciones desde cero y fallará por colisión.
-
-## Plan de reconciliación
-
-Cuando se vuelva a usar `supabase db push` localmente, registrar las
-migraciones ya aplicadas con `supabase migration repair --status applied`
-para cada versión, o insertar manualmente en
-`supabase_migrations.schema_migrations` las filas equivalentes:
-
-```sql
--- Ejecutar en SQL editor o vía MCP execute_sql.
-insert into supabase_migrations.schema_migrations (version, name, statements)
-values
-  ('001', '001_initial_schema', array[]::text[]),
-  ('002', '002_course_lesson_count', array[]::text[]),
-  ('003', '003_rls_preview_lesson_assets_and_hardening', array[]::text[]),
-  ('005', '005_grant_has_course_access_rpc', array[]::text[]),
-  ('006', '006_admin_superadmin_split', array[]::text[])
-on conflict (version) do nothing;
-```
-
-**No ejecutar** este script sin antes verificar el esquema de
-`supabase_migrations.schema_migrations` en tu proyecto: la columna
-`statements` puede ser obligatoria o no según versión del CLI.
-
-## Workflow recomendado a partir de hoy
-
-1. Crear migración con `supabase migration new <nombre>`.
-2. Editar el archivo SQL.
-3. `supabase db push` para aplicar al remoto registrando la versión.
-4. Verificar con `mcp__supabase__list_migrations` que aparezca.
-
-Esto evita la deriva de aplicar SQL manualmente desde el dashboard.
+La instalación completa 001→012 se probó desde cero en un Postgres en memoria
+con imitaciones mínimas de Supabase (auth, storage, roles), incluyendo los
+permisos de exámenes, portadas y perfiles.

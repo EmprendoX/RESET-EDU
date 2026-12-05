@@ -1,5 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { FileStack, FileText, Film, Layers, type LucideIcon } from 'lucide-react';
+import {
+  FileStack,
+  FileText,
+  Film,
+  Layers,
+  ListChecks,
+  type LucideIcon,
+} from 'lucide-react';
 import type { CourseStructure, CourseSection } from '@/types/course';
 import type { FileType, Lesson, LessonProgress } from '@/types/lesson';
 import { LessonStatusBadge, type LessonStatusVisual } from './LessonStatusBadge';
@@ -27,6 +34,7 @@ const FILE_TYPE_ICONS: Record<FileType, LucideIcon> = {
   text: FileText,
   mixed: FileStack,
   unsupported: FileText,
+  quiz: ListChecks,
 };
 
 const FILE_TYPE_LABELS: Record<FileType, string> = {
@@ -36,6 +44,7 @@ const FILE_TYPE_LABELS: Record<FileType, string> = {
   text: 'Texto',
   mixed: 'Mixto',
   unsupported: 'Recurso',
+  quiz: 'Examen',
 };
 
 export function CourseSidebar({

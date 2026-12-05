@@ -473,7 +473,6 @@ export const adminCoursesRepo = {
                 file_url: values.file_url.trim() || undefined,
                 file_type: values.file_type,
                 duration_minutes: values.duration_minutes,
-                order_index: values.order_index,
                 is_preview: values.is_preview,
                 status: values.status,
               }

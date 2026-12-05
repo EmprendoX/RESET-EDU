@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils/cn';
 interface Props {
   courseTitle: string;
   values: LessonFormValues;
+  /** Si la lección es examen: número de preguntas (en lugar de archivos). */
+  quizQuestionCount?: number;
   className?: string;
 }
 
@@ -14,7 +16,12 @@ function previewText(text: string, max = 280) {
   return t.length > max ? `${t.slice(0, max)}…` : t;
 }
 
-export function LessonAulaPreviewPanel({ courseTitle, values, className }: Props) {
+export function LessonAulaPreviewPanel({
+  courseTitle,
+  values,
+  quizQuestionCount,
+  className,
+}: Props) {
   const body = previewText(values.content_text ?? '');
   const desc = previewText(values.description ?? '', 160);
 
@@ -67,7 +74,13 @@ export function LessonAulaPreviewPanel({ courseTitle, values, className }: Props
 
         <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
           <p className="text-xs font-medium text-slate-500">Contenido</p>
-          {body ? (
+          {quizQuestionCount !== undefined ? (
+            <p className="text-sm text-slate-700">
+              Examen con {quizQuestionCount}{' '}
+              {quizQuestionCount === 1 ? 'pregunta' : 'preguntas'} de opción
+              múltiple.
+            </p>
+          ) : body ? (
             <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
               {body}
             </p>
@@ -76,7 +89,12 @@ export function LessonAulaPreviewPanel({ courseTitle, values, className }: Props
           )}
         </div>
 
-        <ul className="mt-4 space-y-1.5 text-xs text-slate-600">
+        <ul
+          className={cn(
+            'mt-4 space-y-1.5 text-xs text-slate-600',
+            quizQuestionCount !== undefined && 'hidden',
+          )}
+        >
           <li>
             <span className="font-medium text-slate-500">Vídeo: </span>
             {values.video_url?.trim() ? (

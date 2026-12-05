@@ -12,6 +12,7 @@ interface Props {
   onComplete: () => void;
   hideLabelOnMobile?: boolean;
   size?: 'sm' | 'md';
+  requiresQuiz?: boolean;
 }
 
 export function LessonNavigation({
@@ -23,6 +24,7 @@ export function LessonNavigation({
   onComplete,
   hideLabelOnMobile,
   size = 'md',
+  requiresQuiz,
 }: Props) {
   return (
     <div className="flex items-center gap-2">
@@ -36,6 +38,7 @@ export function LessonNavigation({
         isCompleted={isCompleted}
         isPending={isCompleting}
         onComplete={onComplete}
+        requiresQuiz={requiresQuiz}
         size={size}
         hideLabelOnMobile={hideLabelOnMobile}
       />

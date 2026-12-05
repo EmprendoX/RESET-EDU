@@ -1,10 +1,39 @@
--- 004 — Storage hardening: bucket `lesson-files` privado + SELECT por enrollment/preview/admin.
--- Cierra Security Advisor lint `public_bucket_allows_listing` sin tocar funciones SECURITY DEFINER.
+-- 004 — Storage: bucket `lesson-files` privado + SELECT por enrollment/preview/admin.
+-- Cierra Security Advisor lint `public_bucket_allows_listing`.
+--
+-- Instalación desde cero: este archivo crea el bucket y define los helpers de rol
+-- que usa (006 los vuelve a definir con la separación course_admin/superadmin).
 
--- 1) Bucket privado. Desactiva URLs públicas; el acceso pasa por signed URLs.
-update storage.buckets
-   set public = false
- where id = 'lesson-files';
+-- 0) Helpers de rol (idénticos a 006; aquí para que 004 funcione en una base nueva).
+create or replace function public.is_superadmin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.profiles p
+    where p.id = auth.uid()
+      and p.role = 'superadmin'::public.app_role
+  );
+$$;
+
+create or replace function public.is_course_staff()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select public.is_course_admin() or public.is_superadmin();
+$$;
+
+-- 1) Bucket privado. Sin URLs públicas; el acceso pasa por signed URLs.
+insert into storage.buckets (id, name, public)
+values ('lesson-files', 'lesson-files', false)
+on conflict (id) do update set public = false;
 
 -- 2) Quitar las dos policies SELECT amplias.
 drop policy if exists lesson_files_select_anon on storage.objects;

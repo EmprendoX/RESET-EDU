@@ -4,7 +4,9 @@ export type FileType =
   | 'pptx'
   | 'text'
   | 'mixed'
-  | 'unsupported';
+  | 'unsupported'
+  /** Examen de opción múltiple (preguntas en `lesson_quizzes`). */
+  | 'quiz';
 
 export type LessonStatus = 'draft' | 'published';
 

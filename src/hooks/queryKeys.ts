@@ -19,6 +19,12 @@ export const queryKeys = {
     byLesson: (courseId: string, lessonId: string) =>
       ['progress', 'by-lesson', courseId, lessonId] as const,
   },
+  quiz: {
+    student: (lessonId: string) => ['quiz', 'student', lessonId] as const,
+    lastAttempt: (lessonId: string) =>
+      ['quiz', 'last-attempt', lessonId] as const,
+    admin: (lessonId: string) => ['quiz', 'admin', lessonId] as const,
+  },
   ai: {
     thread: (courseId: string, lessonId?: string) =>
       ['ai', 'thread', courseId, lessonId ?? null] as const,

@@ -224,6 +224,20 @@ const marketingLessons: Lesson[] = [
     is_preview: false,
     status: 'published',
   },
+  {
+    id: 'lesson_5',
+    course_id: MOCK_COURSE_ID,
+    module_id: 'mod_2',
+    section_id: 'sec_2_1',
+    title: 'Examen: comprueba lo aprendido',
+    description:
+      'Tres preguntas rápidas para confirmar que te quedaron claras las ideas clave.',
+    file_type: 'quiz',
+    duration_minutes: 5,
+    order_index: 5,
+    is_preview: false,
+    status: 'published',
+  },
 ];
 
 /** Curso demo del Aula — mismo objeto que exporta mockClassroomData. */

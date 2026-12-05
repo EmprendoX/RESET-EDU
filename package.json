@@ -10,8 +10,7 @@
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,md}\"",
     "typecheck": "tsc --noEmit",
-    "db:apply-004-006": "node scripts/apply-004-006.mjs",
-    "db:verify-004-006": "node scripts/verify-004-006.mjs"
+    "db:install": "node scripts/db-install.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.105.1",

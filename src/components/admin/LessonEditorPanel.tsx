@@ -26,6 +26,14 @@ import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
 import { ErrorState } from '@/components/common/ErrorState';
 import { LessonAulaPreviewPanel } from '@/components/admin/LessonAulaPreviewPanel';
 import { LessonAssetUploader } from '@/components/admin/LessonAssetUploader';
+import { QuizEditor } from '@/components/admin/QuizEditor';
+import { emptyQuizInput } from '@/lib/quiz/quizDraft';
+import { quizRepo } from '@/lib/quiz/quizRepo';
+import {
+  validateQuiz,
+  type QuizValidationIssue,
+} from '@/lib/quiz/validateQuiz';
+import type { LessonQuizInput } from '@/types/quiz';
 
 interface Props {
   courseId: string;
@@ -70,6 +78,36 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
       setFormMessage(null);
     }
   }, [q.data, lessonId, reset]);
+
+  // ---------- Examen (solo lecciones tipo `quiz`) ----------
+  const isQuiz = watch('file_type') === 'quiz';
+  const quizQuery = useQuery({
+    queryKey: queryKeys.quiz.admin(lessonId),
+    queryFn: () => quizRepo.getForAdmin(lessonId),
+    enabled: isQuiz,
+  });
+  const [quizDraft, setQuizDraft] = useState<LessonQuizInput | null>(null);
+  const [quizSaved, setQuizSaved] = useState('');
+  const [quizIssues, setQuizIssues] = useState<QuizValidationIssue[]>([]);
+  const loadedQuizLessonIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!isQuiz || !quizQuery.isSuccess) return;
+    if (loadedQuizLessonIdRef.current === lessonId) return;
+    const saved = quizQuery.data;
+    const draft: LessonQuizInput = saved
+      ? {
+          pass_percent: saved.pass_percent,
+          show_correct_answers: saved.show_correct_answers,
+          questions: saved.questions,
+        }
+      : emptyQuizInput();
+    setQuizDraft(draft);
+    setQuizSaved(saved ? JSON.stringify(draft) : '');
+    setQuizIssues([]);
+    loadedQuizLessonIdRef.current = lessonId;
+  }, [isQuiz, quizQuery.isSuccess, quizQuery.data, lessonId]);
+  const quizDirty =
+    isQuiz && quizDraft !== null && JSON.stringify(quizDraft) !== quizSaved;
 
   function invalidateLessonQueries(slug?: string) {
     qc.invalidateQueries({ queryKey: queryKeys.admin.course(courseId) });
@@ -136,15 +174,44 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
           });
         }
       }
+    }
+
+    let quizToSave: LessonQuizInput | null = null;
+    if (values.file_type === 'quiz') {
+      if (!quizDraft) {
+        setFormMessage({
+          kind: 'error',
+          text: 'El examen todavía está cargando. Espera un momento e inténtalo de nuevo.',
+        });
+        return;
+      }
+      const { issues, cleaned } = validateQuiz(quizDraft);
+      setQuizIssues(issues);
+      if (issues.length === 0) quizToSave = cleaned;
+    } else {
+      setQuizIssues([]);
+    }
+
+    if (!parsed.success || (values.file_type === 'quiz' && !quizToSave)) {
       setFormMessage({
         kind: 'error',
-        text: 'No se guardó: revisa los campos marcados en rojo.',
+        text: 'No se guardó: revisa lo marcado en rojo.',
       });
       return;
     }
+
     try {
       await saveMutation.mutateAsync(parsed.data);
-      setFormMessage({ kind: 'ok', text: 'Lección guardada.' });
+      if (quizToSave) {
+        await quizRepo.save(courseId, lessonId, quizToSave);
+        setQuizDraft(quizToSave);
+        setQuizSaved(JSON.stringify(quizToSave));
+        void qc.invalidateQueries({ queryKey: ['quiz'] });
+      }
+      setFormMessage({
+        kind: 'ok',
+        text: quizToSave ? 'Lección y examen guardados.' : 'Lección guardada.',
+      });
     } catch (e) {
       console.error('[admin] Error al guardar lección', e);
       setFormMessage({
@@ -198,7 +265,7 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
         </div>
         <div className="md:col-span-2">
           <label className="block text-xs font-medium text-slate-600">
-            Descripción corta
+            {isQuiz ? 'Instrucciones del examen (opcional)' : 'Descripción corta'}
           </label>
           <textarea
             rows={2}
@@ -220,6 +287,7 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
             <option value="pptx">Presentación</option>
             <option value="mixed">Mixto</option>
             <option value="unsupported">Otro / descarga</option>
+            <option value="quiz">Examen (opción múltiple)</option>
           </select>
         </div>
         <div>
@@ -230,16 +298,6 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
             type="number"
             className="focus-ring mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
             {...register('duration_minutes')}
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-slate-600">
-            Orden (order_index)
-          </label>
-          <input
-            type="number"
-            className="focus-ring mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-            {...register('order_index')}
           />
         </div>
         <div className="flex flex-col gap-2 md:col-span-2 md:flex-row md:items-center">
@@ -258,6 +316,32 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
             </select>
           </div>
         </div>
+        {isQuiz ? (
+          quizDraft ? (
+            <QuizEditor
+              value={quizDraft}
+              onChange={(next) => {
+                setQuizDraft(next);
+                setFormMessage(null);
+              }}
+              issues={quizIssues}
+              disabled={isSubmitting || saveMutation.isPending}
+            />
+          ) : quizQuery.isError ? (
+            <div className="md:col-span-2">
+              <ErrorState
+                title="No pudimos cargar el examen"
+                description="Revisa tu conexión e inténtalo de nuevo."
+                onRetry={() => void quizQuery.refetch()}
+              />
+            </div>
+          ) : (
+            <div className="md:col-span-2">
+              <LoadingSkeleton variant="sidebar" rows={3} />
+            </div>
+          )
+        ) : (
+        <>
         <div className="md:col-span-2">
           <label className="block text-xs font-medium text-slate-600">
             Texto de la lección
@@ -312,6 +396,8 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
           getValues={getValues}
           onFilesPersisted={onFilesPersisted}
         />
+        </>
+        )}
       </div>
 
       {isModular ? (
@@ -380,7 +466,7 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
           >
             {formMessage.text}
           </p>
-        ) : isDirty ? (
+        ) : isDirty || quizDirty ? (
           <p className="text-sm text-amber-700">Tienes cambios sin guardar.</p>
         ) : null}
         <Button type="submit" loading={isSubmitting || saveMutation.isPending}>
@@ -393,6 +479,7 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
         <LessonAulaPreviewPanel
           courseTitle={structure.course.title}
           values={previewValues}
+          quizQuestionCount={isQuiz ? (quizDraft?.questions.length ?? 0) : undefined}
         />
       </div>
     </div>

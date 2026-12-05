@@ -6,6 +6,7 @@ import { FileErrorState } from '@/components/common/FileErrorState';
 import { TextLessonViewer } from './TextLessonViewer';
 import { VideoLessonPlayer } from './VideoLessonPlayer';
 import { UnsupportedFileViewer } from './UnsupportedFileViewer';
+import { QuizLessonViewer } from './QuizLessonViewer';
 
 const PdfViewer = lazy(() =>
   import('./PdfViewer').then((m) => ({ default: m.PdfViewer })),
@@ -33,6 +34,10 @@ export function FileViewer({ lesson, loading, isError, onRetry }: Props) {
         onRetry={onRetry}
       />
     );
+  }
+
+  if (lesson.file_type === 'quiz') {
+    return <QuizLessonViewer lesson={lesson} />;
   }
 
   const fileType = detectFileType({

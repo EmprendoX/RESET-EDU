@@ -325,6 +325,7 @@ function ClassroomPageInner({
               isCompleted={isCompleted}
               isCompleting={isCompleting}
               onComplete={handleComplete}
+              requiresQuiz={lesson?.file_type === 'quiz'}
               hideLabelOnMobile
               size="sm"
             />
