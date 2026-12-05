@@ -2,6 +2,7 @@ import { ChevronLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import type { Lesson } from '@/types/lesson';
+import { useI18n } from '@/i18n';
 
 interface Props {
   courseSlug: string;
@@ -18,6 +19,7 @@ export function PreviousLessonButton({
   variant = 'outline',
   hideLabelOnMobile,
 }: Props) {
+  const { t } = useI18n();
   if (!previousLesson) {
     return (
       <Button
@@ -27,7 +29,7 @@ export function PreviousLessonButton({
         leftIcon={<ChevronLeft className="h-4 w-4" />}
       >
         <span className={hideLabelOnMobile ? 'hidden md:inline' : undefined}>
-          Anterior
+          {t.classroom.previous}
         </span>
       </Button>
     );
@@ -35,7 +37,7 @@ export function PreviousLessonButton({
   return (
     <Link
       to={`/aprender/${courseSlug}/${previousLesson.id}`}
-      aria-label={`Ir a lección anterior: ${previousLesson.title}`}
+      aria-label={t.classroom.goPrevious(previousLesson.title)}
       className="inline-flex"
     >
       <Button
@@ -44,7 +46,7 @@ export function PreviousLessonButton({
         leftIcon={<ChevronLeft className="h-4 w-4" />}
       >
         <span className={hideLabelOnMobile ? 'hidden md:inline' : undefined}>
-          Anterior
+          {t.classroom.previous}
         </span>
       </Button>
     </Link>

@@ -6,6 +6,8 @@ import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { mapAuthError } from '@/lib/auth/mapAuthError';
 import { Button } from '@/components/ui/Button';
 import { FullScreenSpinner } from '@/components/common';
+import { LanguageSwitch } from '@/components/common/LanguageSwitch';
+import { useI18n } from '@/i18n';
 
 /**
  * FR-005 — Recuperación de contraseña.
@@ -14,6 +16,7 @@ import { FullScreenSpinner } from '@/components/common';
 export function ForgotPasswordPage() {
   const navigate = useNavigate();
   const { isAuthenticated, authReady } = useAuth();
+  const { t } = useI18n();
 
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -24,7 +27,7 @@ export function ForgotPasswordPage() {
     return <Navigate to="/" replace />;
   }
   if (!authReady) {
-    return <FullScreenSpinner label="Cargando sesión…" />;
+    return <FullScreenSpinner label={t.common.loadingSession} />;
   }
   if (isAuthenticated) {
     return <Navigate to="/dashboard" replace />;
@@ -37,7 +40,7 @@ export function ForgotPasswordPage() {
 
     const trimmed = email.trim();
     if (!trimmed.includes('@')) {
-      setErrorMessage('Introduce un correo electrónico válido.');
+      setErrorMessage(t.auth.invalidEmail);
       return;
     }
     const sb = getSupabase();
@@ -59,9 +62,7 @@ export function ForgotPasswordPage() {
         setErrorMessage(mapAuthError(error));
         return;
       }
-      setInfoMessage(
-        'Si existe una cuenta con ese correo, te enviamos instrucciones para recuperar tu contraseña.',
-      );
+      setInfoMessage(t.auth.forgotSent);
       setEmail('');
     } catch (err) {
       setErrorMessage(mapAuthError(err));
@@ -72,12 +73,15 @@ export function ForgotPasswordPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
+      <div className="absolute right-4 top-4">
+        <LanguageSwitch />
+      </div>
       <div className="mb-8 text-center">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Recuperar contraseña
+          {t.auth.forgotTitle}
         </h1>
         <p className="mt-2 text-sm text-slate-600">
-          Te enviaremos un correo con un enlace para restablecerla.
+          {t.auth.forgotSubtitle}
         </p>
       </div>
 
@@ -108,7 +112,7 @@ export function ForgotPasswordPage() {
             htmlFor="forgot-email"
             className="mb-1 block text-xs font-medium text-slate-700"
           >
-            Correo
+            {t.auth.email}
           </label>
           <input
             id="forgot-email"
@@ -127,7 +131,7 @@ export function ForgotPasswordPage() {
             size="lg"
             loading={submitting}
           >
-            Enviar instrucciones
+            {t.auth.sendInstructions}
           </Button>
           <Button
             type="button"
@@ -136,7 +140,7 @@ export function ForgotPasswordPage() {
             size="lg"
             onClick={() => navigate('/login')}
           >
-            Cancelar
+            {t.auth.cancel}
           </Button>
         </div>
       </form>
@@ -146,7 +150,7 @@ export function ForgotPasswordPage() {
           to="/login"
           className="font-medium text-brand-600 hover:text-brand-700"
         >
-          Volver a iniciar sesión
+          {t.auth.backToSignIn}
         </Link>
       </p>
     </main>

@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import type { Lesson } from '@/types/lesson';
+import { useI18n } from '@/i18n';
 
 interface Props {
   courseSlug: string;
@@ -18,6 +19,7 @@ export function NextLessonButton({
   variant = 'primary',
   hideLabelOnMobile,
 }: Props) {
+  const { t } = useI18n();
   if (!nextLesson) {
     return (
       <Button
@@ -27,7 +29,7 @@ export function NextLessonButton({
         rightIcon={<ChevronRight className="h-4 w-4" />}
       >
         <span className={hideLabelOnMobile ? 'hidden md:inline' : undefined}>
-          Última lección
+          {t.classroom.lastLesson}
         </span>
       </Button>
     );
@@ -35,7 +37,7 @@ export function NextLessonButton({
   return (
     <Link
       to={`/aprender/${courseSlug}/${nextLesson.id}`}
-      aria-label={`Ir a siguiente lección: ${nextLesson.title}`}
+      aria-label={t.classroom.goNext(nextLesson.title)}
       className="inline-flex"
     >
       <Button
@@ -44,7 +46,7 @@ export function NextLessonButton({
         rightIcon={<ChevronRight className="h-4 w-4" />}
       >
         <span className={hideLabelOnMobile ? 'hidden md:inline' : undefined}>
-          Siguiente
+          {t.classroom.next}
         </span>
       </Button>
     </Link>

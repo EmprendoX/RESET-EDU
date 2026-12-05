@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils/cn';
+import { useI18n } from '@/i18n';
 
 export type LoadingSkeletonVariant =
   | 'text'
@@ -25,11 +26,12 @@ export function LoadingSkeleton({
   rows = 3,
   label,
 }: Props) {
+  const { t } = useI18n();
   if (variant === 'card') {
     return (
       <div
         role="status"
-        aria-label={label ?? 'Cargando'}
+        aria-label={label ?? t.common.loading}
         className={cn('surface-card space-y-3 p-4', className)}
       >
         <div className={cn(baseShimmer, 'h-4 w-2/3')} />
@@ -43,7 +45,7 @@ export function LoadingSkeleton({
     return (
       <ul
         role="status"
-        aria-label={label ?? 'Cargando lista'}
+        aria-label={label ?? t.common.loading}
         className={cn('space-y-2', className)}
       >
         {Array.from({ length: rows }).map((_, i) => (
@@ -66,7 +68,7 @@ export function LoadingSkeleton({
     return (
       <div
         role="status"
-        aria-label={label ?? 'Cargando contenido'}
+        aria-label={label ?? t.common.loading}
         className={cn(
           'flex h-full min-h-[60vh] flex-col items-stretch justify-stretch gap-4 p-6',
           className,
@@ -82,7 +84,7 @@ export function LoadingSkeleton({
     return (
       <div
         role="status"
-        aria-label={label ?? 'Cargando chat'}
+        aria-label={label ?? t.common.loading}
         className={cn('space-y-3 p-4', className)}
       >
         <div className={cn(baseShimmer, 'h-10 w-3/4')} />
@@ -96,7 +98,7 @@ export function LoadingSkeleton({
     return (
       <div
         role="status"
-        aria-label={label ?? 'Cargando temario'}
+        aria-label={label ?? t.common.loading}
         className={cn('space-y-4 p-4', className)}
       >
         {Array.from({ length: rows }).map((_, i) => (
@@ -114,7 +116,7 @@ export function LoadingSkeleton({
     return (
       <div
         role="status"
-        aria-label={label ?? 'Cargando'}
+        aria-label={label ?? t.common.loading}
         className={cn('flex items-center gap-3 px-4 py-3', className)}
       >
         <div className={cn(baseShimmer, 'h-3 w-32')} />
@@ -127,7 +129,7 @@ export function LoadingSkeleton({
   return (
     <div
       role="status"
-      aria-label={label ?? 'Cargando'}
+      aria-label={label ?? t.common.loading}
       className={cn('space-y-2', className)}
     >
       {Array.from({ length: rows }).map((_, i) => (

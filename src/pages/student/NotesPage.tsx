@@ -26,6 +26,8 @@ import { buildLoginUrl } from '@/lib/auth/loginRedirect';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils/cn';
 import type { Note } from '@/types/notes';
+import { useI18n } from '@/i18n';
+import { LanguageSwitch } from '@/components/common/LanguageSwitch';
 
 /**
  * FR-017 — Página global de notas (`/notas`) y por curso (`/notas/:courseId`).
@@ -37,6 +39,7 @@ export function NotesPage() {
   const navigate = useNavigate();
   const { courseId } = useParams<{ courseId?: string }>();
   const { isAuthenticated, authReady } = useAuth();
+  const { t, locale } = useI18n();
 
   const [search, setSearch] = useState('');
   const [pinnedOnly, setPinnedOnly] = useState(false);
@@ -81,7 +84,7 @@ export function NotesPage() {
   }, [notes, search, pinnedOnly, sourceFilter]);
 
   if (!authReady) {
-    return <FullScreenSpinner label="Cargando sesión…" />;
+    return <FullScreenSpinner label={t.common.loadingSession} />;
   }
   if (!isAuthenticated) {
     if (isSupabaseConfigured()) {
@@ -107,7 +110,7 @@ export function NotesPage() {
     return (
       <div className="mx-auto max-w-4xl px-4 py-10">
         <ErrorState
-          title="No pudimos cargar tus notas"
+          title={t.notes.loadError}
           onRetry={() => void refetch()}
         />
       </div>
@@ -125,40 +128,43 @@ export function NotesPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-8">
-      <nav className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
-        <Link to="/" className="hover:text-slate-800">
-          Inicio
-        </Link>
-        <ChevronRight className="h-3 w-3" aria-hidden />
-        <Link to="/dashboard" className="hover:text-slate-800">
-          Dashboard
-        </Link>
-        <ChevronRight className="h-3 w-3" aria-hidden />
-        {courseId ? (
-          <>
-            <Link to="/notas" className="hover:text-slate-800">
-              Notas
-            </Link>
-            <ChevronRight className="h-3 w-3" aria-hidden />
-            <span className="text-slate-800">{courseTitle ?? 'Curso'}</span>
-          </>
-        ) : (
-          <span className="text-slate-800">Notas</span>
-        )}
-      </nav>
+      <div className="flex items-center justify-between gap-3">
+        <nav className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
+          <Link to="/" className="hover:text-slate-800">
+            {t.common.home}
+          </Link>
+          <ChevronRight className="h-3 w-3" aria-hidden />
+          <Link to="/dashboard" className="hover:text-slate-800">
+            {t.header.myClassroom}
+          </Link>
+          <ChevronRight className="h-3 w-3" aria-hidden />
+          {courseId ? (
+            <>
+              <Link to="/notas" className="hover:text-slate-800">
+                {t.notesPage.notes}
+              </Link>
+              <ChevronRight className="h-3 w-3" aria-hidden />
+              <span className="text-slate-800">
+                {courseTitle ?? t.notesPage.course}
+              </span>
+            </>
+          ) : (
+            <span className="text-slate-800">{t.notesPage.notes}</span>
+          )}
+        </nav>
+        <LanguageSwitch />
+      </div>
 
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900">
             <NotebookPen className="h-6 w-6 text-note-600" aria-hidden />
             {courseId
-              ? `Notas — ${courseTitle ?? 'Curso'}`
-              : 'Mis notas'}
+              ? t.notesPage.courseTitle(courseTitle ?? t.notesPage.course)
+              : t.notes.myNotes}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            {courseId
-              ? 'Notas que has guardado en este curso, manuales o desde el mentor IA.'
-              : 'Todas tus notas. Filtra por curso, búscalas o ábrelas para volver a la lección.'}
+            {courseId ? t.notesPage.subtitleCourse : t.notesPage.subtitleAll}
           </p>
         </div>
         {courseId ? (
@@ -167,7 +173,7 @@ export function NotesPage() {
             onClick={() => navigate('/notas')}
             className="focus-ring inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
           >
-            Ver todas
+            {t.notesPage.seeAll}
           </button>
         ) : null}
       </header>
@@ -182,7 +188,7 @@ export function NotesPage() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar en título, contenido o tags…"
+            placeholder={t.notesPage.searchPlaceholder}
             className="focus-ring h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 shadow-sm"
           />
         </label>
@@ -193,10 +199,10 @@ export function NotesPage() {
           }
           className="focus-ring h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm"
         >
-          <option value="all">Todas las fuentes</option>
-          <option value="manual">Manuales</option>
-          <option value="ai">Del mentor IA</option>
-          <option value="selection">De selección</option>
+          <option value="all">{t.notesPage.sourceAll}</option>
+          <option value="manual">{t.notesPage.sourceManual}</option>
+          <option value="ai">{t.notesPage.sourceAi}</option>
+          <option value="selection">{t.notesPage.sourceSelection}</option>
         </select>
         <button
           type="button"
@@ -209,14 +215,14 @@ export function NotesPage() {
           )}
         >
           {pinnedOnly ? <Pin className="h-4 w-4" /> : <PinOff className="h-4 w-4" />}
-          {pinnedOnly ? 'Solo fijadas' : 'Todas'}
+          {pinnedOnly ? t.notesPage.pinnedOnly : t.notesPage.all}
         </button>
       </div>
 
       {!courseId && (coursesQuery.data?.length ?? 0) > 0 ? (
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="font-medium uppercase tracking-wide text-slate-500">
-            Por curso:
+            {t.notesPage.byCourse}
           </span>
           {(coursesQuery.data ?? []).map((c) => (
             <Link
@@ -235,13 +241,13 @@ export function NotesPage() {
           <EmptyState
             title={
               notes.length === 0
-                ? 'Aún no tienes notas'
-                : 'Sin resultados con esos filtros'
+                ? t.notesPage.emptyTitle
+                : t.notesPage.noResultsTitle
             }
             description={
               notes.length === 0
-                ? 'Abre una lección para crear notas, o pídele al mentor IA que te explique algo y guarda la respuesta como nota.'
-                : 'Prueba a quitar filtros o usar otra búsqueda.'
+                ? t.notesPage.emptyDescription
+                : t.notesPage.noResultsDescription
             }
           />
         ) : (
@@ -260,22 +266,22 @@ export function NotesPage() {
                           to={noteHref(n)}
                           className="font-semibold text-slate-900 hover:text-brand-700"
                         >
-                          {n.title || 'Sin título'}
+                          {n.title || t.common.untitled}
                         </Link>
                         {n.is_pinned ? (
                           <span
-                            title="Fijada"
+                            title={t.notesPage.pinned}
                             className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800"
                           >
-                            <Pin className="mr-1 h-3 w-3" /> Fijada
+                            <Pin className="mr-1 h-3 w-3" /> {t.notesPage.pinned}
                           </span>
                         ) : null}
                         {n.source === 'ai' ? (
                           <span
-                            title="Del mentor IA"
+                            title={t.notesPage.fromMentor}
                             className="inline-flex items-center rounded-full bg-ai-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ai-800"
                           >
-                            <Sparkles className="mr-1 h-3 w-3" /> IA
+                            <Sparkles className="mr-1 h-3 w-3" /> {t.notesPage.ai}
                           </span>
                         ) : null}
                       </div>
@@ -293,7 +299,7 @@ export function NotesPage() {
                         ) : null}
                         <span>·</span>
                         <span>
-                          {new Date(n.updated_at).toLocaleDateString()}
+                          {new Date(n.updated_at).toLocaleDateString(locale)}
                         </span>
                         {n.tags.length > 0 ? (
                           <>
@@ -308,7 +314,8 @@ export function NotesPage() {
                         type="button"
                         onClick={() => void togglePin(n.id)}
                         className="focus-ring inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 hover:text-slate-700"
-                        title={n.is_pinned ? 'Desfijar' : 'Fijar'}
+                        title={n.is_pinned ? t.notesPage.unpin : t.notesPage.pin}
+                        aria-label={n.is_pinned ? t.notesPage.unpin : t.notesPage.pin}
                       >
                         {n.is_pinned ? (
                           <PinOff className="h-4 w-4" />
@@ -321,14 +328,17 @@ export function NotesPage() {
                         onClick={() => {
                           if (
                             window.confirm(
-                              `¿Eliminar la nota "${n.title || 'Sin título'}"?`,
+                              t.notesPage.confirmRemove(
+                                n.title || t.common.untitled,
+                              ),
                             )
                           ) {
                             void removeNote(n.id);
                           }
                         }}
                         className="focus-ring inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-rose-500 transition hover:bg-rose-50 hover:text-rose-700"
-                        title="Eliminar"
+                        title={t.notesPage.remove}
+                        aria-label={t.notesPage.remove}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

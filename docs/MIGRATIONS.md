@@ -22,6 +22,7 @@ Cómo instalar: ver [INSTALACION.md](INSTALACION.md) (`npm run db:install`).
 | `012_profiles_hardening.sql` | Primer superadmin desde SQL, correo protegido y sincronizado |
 | `013_course_outline_public.sql` | Temario completo visible en la ficha del curso (sin contenido) |
 | `014_revoke_internal_functions.sql` | Funciones internas (alta de usuario, conteo de lecciones) fuera de la API |
+| `015_course_language.sql` | Idioma de cada curso (`es` / `en`); los existentes quedan en español |
 
 ## Exámenes (010) en breve
 

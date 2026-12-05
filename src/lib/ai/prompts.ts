@@ -1,9 +1,13 @@
 import type { MentorMode } from '@/types/ai';
+import type { CourseLanguage } from '@/types/course';
 
 /**
  * Canned mentor responses by mode. Used by `mentorClient` while OpenAI is
  * disconnected. Two variants per mode are randomized so the demo doesn't feel
  * robotic. Replace this file with a real backend call in a later phase.
+ *
+ * Los cursos en inglés usan `variantsEn`: el mentor contesta en el idioma del
+ * curso, igual que el mentor real.
  */
 
 const variants: Record<MentorMode, string[]> = {
@@ -151,32 +155,119 @@ Respóndeme con tus palabras y te doy feedback.`,
   ],
 };
 
+const variantsEn: Record<MentorMode, string[]> = {
+  class: [
+    `Let's go through it step by step, like in class.
+
+**Core idea**
+AI is leverage, not a replacement. It helps you move faster, but only when your business judgment is already clear.
+
+**How it works in practice**
+1. Start with a concrete goal (not "do marketing").
+2. Give it context about your customer.
+3. Ask for 3 options and pick 1.
+4. Test it in the real world before you scale.`,
+  ],
+  qna: [
+    `Good question. Short answer:
+
+- Yes, this can help with that.
+- But first you need clarity on 2 things: who you are talking to and what decision you want them to make.
+- Without those 2, any tool only gives you volume.
+
+Share those 2 details and I can give you a more specific plan.`,
+  ],
+  business_application: [
+    `Here is how it looks applied to your business:
+
+**1. Clarity**
+Describe your ideal customer with 5 concrete facts: age, income, life moment, main fear, main desire.
+
+**2. Message**
+Write 5 versions of your main message with different angles and test them with 5 real people.
+
+**3. Distribution**
+Start with 1 channel where you already have an audience. Publish for 2 weeks.
+
+**4. Learning**
+Track 2 metrics, not 10. If they go up, scale. If not, go back to step 1.`,
+  ],
+  summary: [
+    `The key points of this lesson:
+
+1. AI amplifies the judgment you already have.
+2. Common mistakes: asking without context, using it only to produce content, skipping tests.
+3. A 4-step framework: clarity → message → distribution → learning.
+4. Start with one channel, track 2 metrics and iterate with data.`,
+  ],
+  action_plan: [
+    `A short, doable plan:
+
+1. **Today:** write your offer in one sentence.
+2. **Tomorrow:** show it to 5 current customers and ask them to repeat it in their own words.
+3. **Day 3:** adjust the sentence based on what you heard.
+4. **Days 4–5:** create 3 versions and test them.
+5. **Day 6:** pick the winner.
+6. **Day 7:** launch a small campaign and measure clicks.`,
+  ],
+  exercise: [
+    `Hands-on exercise (15 minutes):
+
+1. Take a blank page.
+2. Write the name of a real current customer at the top.
+3. Fill in 5 facts: age, income, life moment, main fear, main desire.
+4. For each fact, write what it is based on: a real conversation, your data, or a hunch.
+5. Circle every hunch. That is your next research task.
+
+Tell me how many you circled and we will plan how to validate them.`,
+  ],
+  evaluation: [
+    `To check what you learned, answer these 3 questions:
+
+1. Why do we say AI is leverage and not a replacement?
+2. What are the 4 steps of the framework?
+3. What is the first concrete task you would do tomorrow?
+
+Reply in your own words and I will give you feedback.`,
+  ],
+};
+
 export function getMockMentorAnswer(args: {
   mode: MentorMode;
   userMessage: string;
   selectedText?: string;
   businessName?: string;
+  /** Idioma del curso: la respuesta de prueba sale en ese idioma. */
+  language?: CourseLanguage;
 }): { answer: string; suggestedNoteTitle: string } {
-  const pool = variants[args.mode] ?? variants.qna;
+  const en = args.language === 'en';
+  const table = en ? variantsEn : variants;
+  const pool = table[args.mode] ?? table.qna;
   const base = pool[Math.floor(Math.random() * pool.length)];
 
-  const intro = args.selectedText
-    ? `Entiendo que tu duda es sobre este fragmento:\n\n> ${args.selectedText.slice(0, 240)}${args.selectedText.length > 240 ? '…' : ''}\n\n`
+  const quoted = args.selectedText
+    ? `> ${args.selectedText.slice(0, 240)}${args.selectedText.length > 240 ? '…' : ''}\n\n`
+    : '';
+  const intro = quoted
+    ? en
+      ? `I understand your question is about this passage:\n\n${quoted}`
+      : `Entiendo que tu duda es sobre este fragmento:\n\n${quoted}`
     : '';
 
   const businessTag = args.businessName
-    ? `\n\n_Aplicado a ${args.businessName}._`
+    ? en
+      ? `\n\n_Applied to ${args.businessName}._`
+      : `\n\n_Aplicado a ${args.businessName}._`
     : '';
 
   const answer = `${intro}${base}${businessTag}`;
-  const suggestedNoteTitle = buildSuggestedTitle(args.mode, args.userMessage);
+  const suggestedNoteTitle = buildSuggestedTitle(args.mode, args.userMessage, en);
 
   return { answer, suggestedNoteTitle };
 }
 
-function buildSuggestedTitle(mode: MentorMode, userMessage: string): string {
-  const head = userMessage.trim().split('\n')[0]?.slice(0, 60) ?? '';
-  const modeLabel: Record<MentorMode, string> = {
+const MODE_TITLES: Record<CourseLanguage, Record<MentorMode, string>> = {
+  es: {
     class: 'Clase',
     qna: 'Pregunta',
     business_application: 'Aplicación al negocio',
@@ -184,6 +275,24 @@ function buildSuggestedTitle(mode: MentorMode, userMessage: string): string {
     action_plan: 'Plan de acción',
     exercise: 'Ejercicio',
     evaluation: 'Evaluación',
-  };
-  return head ? `${modeLabel[mode]} · ${head}` : modeLabel[mode];
+  },
+  en: {
+    class: 'Class',
+    qna: 'Question',
+    business_application: 'Business application',
+    summary: 'Summary',
+    action_plan: 'Action plan',
+    exercise: 'Exercise',
+    evaluation: 'Evaluation',
+  },
+};
+
+function buildSuggestedTitle(
+  mode: MentorMode,
+  userMessage: string,
+  en: boolean,
+): string {
+  const head = userMessage.trim().split('\n')[0]?.slice(0, 60) ?? '';
+  const label = MODE_TITLES[en ? 'en' : 'es'][mode];
+  return head ? `${label} · ${head}` : label;
 }

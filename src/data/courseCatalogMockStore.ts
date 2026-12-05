@@ -39,6 +39,10 @@ function parseStored(raw: string): CatalogSnapshot | null {
       data.structuresByCourseId &&
       typeof data.structuresByCourseId === 'object'
     ) {
+      // Demos guardados antes de que los cursos tuvieran idioma: español.
+      for (const s of Object.values(data.structuresByCourseId)) {
+        if (s?.course && s.course.language !== 'en') s.course.language = 'es';
+      }
       return data;
     }
   } catch {

@@ -15,6 +15,8 @@ import { cn } from '@/lib/utils/cn';
 import { truncate } from '@/lib/utils/format';
 import { Button } from '@/components/ui/Button';
 import { useSpeechSynthesis } from '@/hooks/useSpeechSynthesis';
+import type { CourseLanguage } from '@/types/course';
+import { LANG_LOCALES, useI18n } from '@/i18n';
 
 interface Props {
   message: AIMessage;
@@ -22,6 +24,8 @@ interface Props {
   lessonId?: string;
   onSaveAsNote: (input: CreateNoteInput) => Promise<unknown>;
   onRegenerate?: () => void;
+  /** Idioma del texto del mentor, para leerlo en voz alta con la voz correcta. */
+  contentLanguage?: CourseLanguage;
 }
 
 export function AIMessageBubble({
@@ -30,7 +34,9 @@ export function AIMessageBubble({
   lessonId,
   onSaveAsNote,
   onRegenerate,
+  contentLanguage,
 }: Props) {
+  const { t, lang } = useI18n();
   const isUser = message.role === 'user';
   const isAssistant = message.role === 'assistant';
   const [copied, setCopied] = useState(false);
@@ -64,7 +70,7 @@ export function AIMessageBubble({
         title: suggestedTitle,
         content: message.content,
         source: 'ai',
-        tags: ['ia'],
+        tags: [t.mentor.noteTag],
       };
       await onSaveAsNote(input);
       setSavedAsNote(true);
@@ -117,7 +123,7 @@ export function AIMessageBubble({
                 />
               }
             >
-              {copied ? 'Copiado' : 'Copiar'}
+              {copied ? t.mentor.copied : t.mentor.copy}
             </Button>
             {isSpeechOutSupported ? (
               <Button
@@ -126,12 +132,16 @@ export function AIMessageBubble({
                 onClick={() =>
                   isSpeakingThisMessage
                     ? stop()
-                    : speak(message.id, message.content)
+                    : speak(
+                        message.id,
+                        message.content,
+                        LANG_LOCALES[contentLanguage ?? lang],
+                      )
                 }
                 aria-label={
                   isSpeakingThisMessage
-                    ? 'Detener lectura en voz alta'
-                    : 'Escuchar mensaje en voz alta'
+                    ? t.mentor.stopAria
+                    : t.mentor.listenAria
                 }
                 aria-pressed={isSpeakingThisMessage}
                 leftIcon={
@@ -142,7 +152,7 @@ export function AIMessageBubble({
                   )
                 }
               >
-                {isSpeakingThisMessage ? 'Detener' : 'Escuchar'}
+                {isSpeakingThisMessage ? t.mentor.stop : t.mentor.listen}
               </Button>
             ) : null}
             <Button
@@ -162,7 +172,7 @@ export function AIMessageBubble({
                 )
               }
             >
-              {savedAsNote ? 'Guardada' : 'Guardar'}
+              {savedAsNote ? t.mentor.saved : t.mentor.save}
             </Button>
             {onRegenerate ? (
               <Button
@@ -171,7 +181,7 @@ export function AIMessageBubble({
                 onClick={onRegenerate}
                 leftIcon={<RefreshCw className="h-3.5 w-3.5" aria-hidden />}
               >
-                Regenerar
+                {t.mentor.regenerate}
               </Button>
             ) : null}
           </div>

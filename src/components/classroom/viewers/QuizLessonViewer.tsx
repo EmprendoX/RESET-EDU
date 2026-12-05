@@ -23,6 +23,7 @@ import { FileLoadingState } from '@/components/common/FileLoadingState';
 import { FileErrorState } from '@/components/common/FileErrorState';
 import { EmptyState } from '@/components/common/EmptyState';
 import { cn } from '@/lib/utils/cn';
+import { useI18n } from '@/i18n';
 
 interface Props {
   lesson: Lesson;
@@ -31,6 +32,7 @@ interface Props {
 const LETTERS = 'ABCDEF';
 
 export function QuizLessonViewer({ lesson }: Props) {
+  const { t } = useI18n();
   const quizQuery = useQuery({
     queryKey: queryKeys.quiz.student(lesson.id),
     queryFn: () => quizRepo.getForStudent(lesson.id),
@@ -43,16 +45,13 @@ export function QuizLessonViewer({ lesson }: Props) {
   });
 
   if (quizQuery.isLoading) {
-    return <FileLoadingState label="Cargando examen…" />;
+    return <FileLoadingState label={t.quiz.loading} />;
   }
   if (quizQuery.isError) {
     return (
       <FileErrorState
-        title="No pudimos cargar el examen"
-        description={quizErrorMessage(
-          quizQuery.error,
-          'Revisa tu conexión e inténtalo de nuevo.',
-        )}
+        title={t.quiz.loadError}
+        description={quizErrorMessage(quizQuery.error, t.quiz.checkConnection)}
         onRetry={() => void quizQuery.refetch()}
       />
     );
@@ -63,8 +62,8 @@ export function QuizLessonViewer({ lesson }: Props) {
     return (
       <div className="flex h-full items-center justify-center p-6">
         <EmptyState
-          title="Este examen todavía no tiene preguntas"
-          description="El instructor lo está preparando. Puedes seguir con la siguiente lección."
+          title={t.quiz.noQuestionsTitle}
+          description={t.quiz.noQuestionsDescription}
         />
       </div>
     );
@@ -90,6 +89,7 @@ function QuizRunner({
   lastAttempt: QuizAttemptResult | null;
 }) {
   const qc = useQueryClient();
+  const { t } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [answers, setAnswers] = useState<QuizAnswers>({});
   const [result, setResult] = useState<QuizAttemptResult | null>(null);
@@ -116,12 +116,7 @@ function QuizRunner({
     },
     onError: (err) => {
       console.error('[examen] No se pudo enviar', err);
-      setSubmitError(
-        quizErrorMessage(
-          err,
-          'No pudimos enviar tus respuestas. Revisa tu conexión e inténtalo de nuevo.',
-        ),
-      );
+      setSubmitError(quizErrorMessage(err, t.quiz.submitError));
     },
   });
 
@@ -165,7 +160,7 @@ function QuizRunner({
           <header className="flex flex-col gap-1">
             <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
               <ListChecks className="h-3.5 w-3.5" aria-hidden />
-              Examen · {total} {total === 1 ? 'pregunta' : 'preguntas'}
+              {t.quiz.eyebrow(total)}
             </p>
             <h2 className="text-balance text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
               {lesson.title}
@@ -176,8 +171,7 @@ function QuizRunner({
               </p>
             ) : null}
             <p className="text-sm text-slate-500">
-              Para aprobar necesitas {quiz.pass_percent}% de respuestas
-              correctas. Puedes intentarlo las veces que quieras.
+              {t.quiz.passRule(quiz.pass_percent)}
             </p>
           </header>
 
@@ -208,7 +202,7 @@ function QuizRunner({
                 leftIcon={<RotateCcw className="h-4 w-4" />}
                 onClick={retry}
               >
-                Intentar de nuevo
+                {t.quiz.retry}
               </Button>
             </div>
           ) : (
@@ -225,12 +219,12 @@ function QuizRunner({
                 loading={submitMutation.isPending}
                 leftIcon={<Send className="h-4 w-4" />}
               >
-                Enviar respuestas
+                {t.quiz.submit}
               </Button>
               <p className="text-xs text-slate-500" aria-live="polite">
                 {missing > 0
-                  ? `Contestaste ${answered} de ${total}. Responde todas para enviar.`
-                  : 'Listo, ya puedes enviar tus respuestas.'}
+                  ? t.quiz.answeredOf(answered, total)
+                  : t.quiz.readyToSubmit}
               </p>
             </div>
           )}
@@ -247,6 +241,7 @@ function ResultCard({
   result: QuizAttemptResult;
   onRetry: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <section
       role="status"
@@ -265,13 +260,13 @@ function ResultCard({
               result.passed ? 'text-emerald-800' : 'text-amber-900',
             )}
           >
-            {result.passed ? '¡Aprobaste!' : 'Todavía no apruebas'}
+            {result.passed ? t.quiz.passed : t.quiz.notPassed}
           </p>
           <p className="mt-1 text-sm text-slate-700">
-            {result.score} de {result.total} correctas.{' '}
+            {t.quiz.score(result.score, result.total)}{' '}
             {result.passed
-              ? 'La lección quedó marcada como completada.'
-              : `Necesitas ${result.pass_percent}% para aprobar. Revisa tus respuestas e inténtalo otra vez.`}
+              ? t.quiz.passedNote
+              : t.quiz.needPercent(result.pass_percent)}
           </p>
         </div>
         <p
@@ -291,7 +286,7 @@ function ResultCard({
             leftIcon={<RotateCcw className="h-4 w-4" />}
             onClick={onRetry}
           >
-            Intentar de nuevo
+            {t.quiz.retry}
           </Button>
         </div>
       ) : null}
@@ -300,6 +295,7 @@ function ResultCard({
 }
 
 function LastAttemptBanner({ attempt }: { attempt: QuizAttemptResult }) {
+  const { t } = useI18n();
   return (
     <p
       className={cn(
@@ -310,8 +306,8 @@ function LastAttemptBanner({ attempt }: { attempt: QuizAttemptResult }) {
       )}
     >
       {attempt.passed
-        ? `Ya aprobaste este examen (tu último resultado: ${attempt.percent}%). Puedes repetirlo para practicar.`
-        : `Tu último resultado fue ${attempt.percent}%. ¡Inténtalo de nuevo!`}
+        ? t.quiz.lastPassed(attempt.percent)
+        : t.quiz.lastNotPassed(attempt.percent)}
     </p>
   );
 }
@@ -331,6 +327,7 @@ function QuestionCard({
   result: QuizQuestionResult | undefined;
   locked: boolean;
 }) {
+  const { t } = useI18n();
   const name = `quiz-q-${question.id}`;
   return (
     <li
@@ -353,12 +350,12 @@ function QuestionCard({
             result.is_correct ? (
               <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700">
                 <CheckCircle2 className="h-4 w-4" aria-hidden />
-                Correcta
+                {t.quiz.correct}
               </span>
             ) : (
               <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-rose-700">
                 <XCircle className="h-4 w-4" aria-hidden />
-                Incorrecta
+                {t.quiz.incorrect}
               </span>
             )
           ) : null}
@@ -402,12 +399,12 @@ function QuestionCard({
                 </span>
                 {result && isRight && !isSelected ? (
                   <span className="shrink-0 text-xs font-semibold text-emerald-700">
-                    Respuesta correcta
+                    {t.quiz.correctAnswer}
                   </span>
                 ) : null}
                 {isWrongPick ? (
                   <span className="shrink-0 text-xs font-semibold text-rose-700">
-                    Tu respuesta
+                    {t.quiz.yourAnswer}
                   </span>
                 ) : null}
               </label>
@@ -417,7 +414,7 @@ function QuestionCard({
 
         {result?.explanation ? (
           <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
-            <span className="font-semibold">Explicación: </span>
+            <span className="font-semibold">{t.quiz.explanation} </span>
             {result.explanation}
           </p>
         ) : null}

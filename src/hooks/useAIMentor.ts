@@ -8,6 +8,8 @@ import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { nowIso, uid } from '@/lib/utils/time';
 import { useClassroomStore } from '@/stores/useClassroomStore';
 import { queryKeys } from './queryKeys';
+import { getI18n } from '@/i18n';
+import type { CourseLanguage } from '@/types/course';
 
 function mentorUsesLiveApi(): boolean {
   const sb = getSupabase();
@@ -20,9 +22,16 @@ interface Args {
   courseId: string | undefined;
   lessonId: string | undefined;
   fileContext?: MentorFileContext;
+  /** Idioma del curso: el mentor contesta en este idioma. */
+  courseLanguage?: CourseLanguage;
 }
 
-export function useAIMentor({ courseId, lessonId, fileContext }: Args) {
+export function useAIMentor({
+  courseId,
+  lessonId,
+  fileContext,
+  courseLanguage,
+}: Args) {
   const queryClient = useQueryClient();
   const aiMode = useClassroomStore((s) => s.aiMode);
   const [isStreaming, setIsStreaming] = useState(false);
@@ -66,7 +75,8 @@ export function useAIMentor({ courseId, lessonId, fileContext }: Args) {
       selectedText?: string;
     }) => {
       if (!courseId || !threadId) {
-        throw new Error('AI mentor: missing courseId/threadId');
+        console.error('[mentor] Falta el curso o la conversación');
+        throw new Error(getI18n().t.mentor.errors.unavailable);
       }
       const useApi = mentorUsesLiveApi();
 
@@ -106,6 +116,7 @@ export function useAIMentor({ courseId, lessonId, fileContext }: Args) {
           selectedText: params.selectedText,
           currentFileContext: fileContext,
           accessToken,
+          courseLanguage,
         });
 
         const assistantMessage: AIMessage = {
@@ -150,7 +161,7 @@ export function useAIMentor({ courseId, lessonId, fileContext }: Args) {
     sendMutation.error instanceof Error
       ? sendMutation.error.message
       : sendMutation.error
-        ? 'No se pudo enviar el mensaje al mentor.'
+        ? getI18n().t.mentor.errors.sendFailed
         : null;
 
   return {

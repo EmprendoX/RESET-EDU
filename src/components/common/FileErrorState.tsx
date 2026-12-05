@@ -1,5 +1,6 @@
 import { FileWarning, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
+import { useI18n } from '@/i18n';
 
 interface Props {
   title?: string;
@@ -10,12 +11,13 @@ interface Props {
 }
 
 export function FileErrorState({
-  title = 'No pudimos cargar el archivo',
-  description = 'El archivo puede no estar disponible temporalmente.',
+  title,
+  description,
   onRetry,
   fallbackUrl,
   className,
 }: Props) {
+  const { t } = useI18n();
   return (
     <div
       role="alert"
@@ -28,9 +30,9 @@ export function FileErrorState({
         <FileWarning className="h-6 w-6" aria-hidden />
       </div>
       <div className="space-y-1">
-        <h3 className="text-base font-semibold text-slate-800">{title}</h3>
+        <h3 className="text-base font-semibold text-slate-800">{title ?? t.viewers.fileErrorTitle}</h3>
         <p className="text-balance max-w-prose text-sm text-slate-500">
-          {description}
+          {description ?? t.viewers.fileErrorDescription}
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -41,7 +43,7 @@ export function FileErrorState({
             className="focus-ring inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
           >
             <RefreshCw className="h-4 w-4" aria-hidden />
-            Reintentar
+            {t.common.retry}
           </button>
         ) : null}
         {fallbackUrl ? (
@@ -51,7 +53,7 @@ export function FileErrorState({
             rel="noopener noreferrer"
             className="focus-ring inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-600 shadow-sm transition hover:bg-brand-50"
           >
-            Abrir en nueva pestaña
+            {t.viewers.openInNewTab}
           </a>
         ) : null}
       </div>

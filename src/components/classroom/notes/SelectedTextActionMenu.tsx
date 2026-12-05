@@ -6,6 +6,7 @@ import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import type { CreateNoteInput } from '@/types/notes';
 import type { MentorMode } from '@/types/ai';
 import { truncate } from '@/lib/utils/format';
+import { useI18n } from '@/i18n';
 
 interface Props {
   courseId: string | undefined;
@@ -31,6 +32,7 @@ export function SelectedTextActionMenu({
   const clearSelectedText = useClassroomStore((s) => s.clearSelectedText);
   const { isMobile } = useResponsiveLayout();
   const [busy, setBusy] = useState<null | string>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     setBusy(null);
@@ -73,10 +75,10 @@ export function SelectedTextActionMenu({
       await onSaveAsNote({
         course_id: courseId,
         lesson_id: lessonId,
-        title: truncate(`Selección · ${selected.text}`, 80),
+        title: truncate(t.notes.selectionNoteTitle(selected.text), 80),
         content: selected.text,
         source: 'selection',
-        tags: ['selección'],
+        tags: [t.notes.selectionTag],
         selection_meta: selected.sourceMeta,
       });
     } finally {
@@ -98,46 +100,43 @@ export function SelectedTextActionMenu({
   return (
     <div
       role="menu"
-      aria-label="Acciones de selección"
+      aria-label={t.notes.selectionMenuAria}
       style={{ top, left, width: MENU_WIDTH }}
       className="fixed z-50 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10"
     >
       <div className="border-b border-slate-100 bg-slate-50/60 px-3 py-2 text-[11px] uppercase tracking-wide text-slate-500">
-        Selección · {selected.sourceType === 'pdf' ? 'PDF' : 'Texto'}
+        {t.notes.selectionHeader(selected.sourceType === 'pdf')}
       </div>
       <div className="flex flex-col p-1.5">
         <ActionItem
           onClick={handleCopy}
           loading={busy === 'copy'}
           icon={<Copy className="h-4 w-4" />}
-          label="Copiar"
+          label={t.notes.copy}
         />
         <ActionItem
           onClick={handleSave}
           loading={busy === 'save'}
           icon={<NotebookPen className="h-4 w-4 text-note-600" />}
-          label="Guardar como nota"
+          label={t.notes.saveAsNote}
         />
         <div className="my-1 h-px bg-slate-100" />
         <ActionItem
-          onClick={() => handleAskAI('qna', 'Pregunta sobre este texto')}
+          onClick={() => handleAskAI('qna', t.notes.askAiPrompt)}
           icon={<Sparkles className="h-4 w-4 text-ai-600" />}
-          label="Preguntar a la IA"
+          label={t.notes.askAi}
         />
         <ActionItem
-          onClick={() => handleAskAI('summary', 'Resume este texto')}
+          onClick={() => handleAskAI('summary', t.notes.summarizePrompt)}
           icon={<FileText className="h-4 w-4 text-ai-600" />}
-          label="Resumir"
+          label={t.notes.summarize}
         />
         <ActionItem
           onClick={() =>
-            handleAskAI(
-              'business_application',
-              'Aplica este texto a mi negocio',
-            )
+            handleAskAI('business_application', t.notes.applyToBusinessPrompt)
           }
           icon={<Briefcase className="h-4 w-4 text-ai-600" />}
-          label="Aplicar a mi negocio"
+          label={t.notes.applyToBusiness}
         />
       </div>
     </div>

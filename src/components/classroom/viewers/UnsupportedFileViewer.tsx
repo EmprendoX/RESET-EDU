@@ -2,12 +2,14 @@ import { FileQuestion } from 'lucide-react';
 import type { Lesson } from '@/types/lesson';
 import { Button } from '@/components/ui/Button';
 import { useResolvedAssetUrl } from '@/hooks/useResolvedAssetUrl';
+import { useI18n } from '@/i18n';
 
 interface Props {
   lesson: Lesson;
 }
 
 export function UnsupportedFileViewer({ lesson }: Props) {
+  const { t } = useI18n();
   const raw =
     lesson.file_url || lesson.pdf_url || lesson.video_url || '';
   const { url } = useResolvedAssetUrl(raw);
@@ -21,11 +23,10 @@ export function UnsupportedFileViewer({ lesson }: Props) {
       </div>
       <div className="space-y-1">
         <h3 className="text-base font-semibold text-slate-800">
-          No podemos mostrar este archivo en el Aula
+          {t.viewers.unsupportedTitle}
         </h3>
         <p className="text-balance max-w-prose text-sm text-slate-500">
-          El formato no es soportado en esta versión. Si eres el instructor,
-          sube una versión en PDF o usa una URL de video.
+          {t.viewers.unsupportedDescription}
         </p>
       </div>
       {url ? (
@@ -35,7 +36,7 @@ export function UnsupportedFileViewer({ lesson }: Props) {
           rel="noopener noreferrer"
           className="pt-1"
         >
-          <Button variant="outline">Abrir el archivo original</Button>
+          <Button variant="outline">{t.viewers.openOriginal}</Button>
         </a>
       ) : null}
     </div>

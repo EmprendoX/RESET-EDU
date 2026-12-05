@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { useI18n } from '@/i18n';
 
 interface Props {
   onClick: () => void;
@@ -7,6 +8,7 @@ interface Props {
 }
 
 export function QuickNoteButton({ onClick, disabled }: Props) {
+  const { t } = useI18n();
   return (
     <Button
       variant="primary"
@@ -15,7 +17,7 @@ export function QuickNoteButton({ onClick, disabled }: Props) {
       disabled={disabled}
       leftIcon={<Plus className="h-4 w-4" />}
     >
-      Nueva nota
+      {t.notes.newNote}
     </Button>
   );
 }

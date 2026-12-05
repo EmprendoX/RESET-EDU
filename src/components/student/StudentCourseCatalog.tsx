@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Lock, Sparkles } from 'lucide-react';
 import type { PublishedCatalogRow } from '@/types/course';
 import { cn } from '@/lib/utils/cn';
+import { useI18n } from '@/i18n';
+import { CourseLanguageBadge } from '@/components/public/CourseLanguageBadge';
 
 export type CourseCatalogRow = PublishedCatalogRow & {
   progressPercent: number;
@@ -16,6 +18,7 @@ function CourseCatalogCard({
   row: CourseCatalogRow;
   isAuthenticated: boolean;
 }) {
+  const { t } = useI18n();
   const href =
     row.continueLessonId != null
       ? `/aprender/${row.slug}/${row.continueLessonId}`
@@ -48,13 +51,17 @@ function CourseCatalogCard({
         {!row.hasAccess ? (
           <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-amber-900 shadow-sm ring-1 ring-amber-200/80">
             <Lock className="h-3.5 w-3.5" aria-hidden />
-            Premium
+            {t.common.premium}
           </span>
         ) : row.is_free ? (
           <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-800 shadow-sm ring-1 ring-emerald-200/80">
-            Gratis
+            {t.common.free}
           </span>
         ) : null}
+        <CourseLanguageBadge
+          language={row.language}
+          className="absolute right-3 top-3"
+        />
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4">
@@ -63,7 +70,7 @@ function CourseCatalogCard({
             {row.title}
           </h3>
           <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
-            {row.short_description || 'Sin descripción corta.'}
+            {row.short_description || t.courseCard.noShortDescription}
           </p>
         </div>
 
@@ -71,7 +78,10 @@ function CourseCatalogCard({
           <div className="mt-auto space-y-2.5">
             <div className="flex justify-between text-xs text-slate-500">
               <span>
-                {row.completedLessons}/{row.lessonCount} lecciones
+                {t.courseCard.lessonsProgress(
+                  row.completedLessons,
+                  row.lessonCount,
+                )}
               </span>
               <span className="font-medium tabular-nums text-slate-700">
                 {row.progressPercent}%
@@ -87,7 +97,7 @@ function CourseCatalogCard({
               to={href}
               className="focus-ring inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 active:bg-brand-800"
             >
-              {notStarted ? 'Empezar' : 'Continuar'}
+              {notStarted ? t.courseCard.start : t.courseCard.continue}
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
             </Link>
           </div>
@@ -95,27 +105,26 @@ function CourseCatalogCard({
           // Visitante sin sesión viendo un curso gratis: sin barra de progreso.
           <div className="mt-auto space-y-2">
             <p className="text-xs text-slate-500">
-              {row.lessonCount} lecciones · Gratis
+              {t.courseCard.lessonsFree(row.lessonCount)}
             </p>
             <Link
               to={`/cursos/${row.slug}`}
               className="focus-ring inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 active:bg-brand-800"
             >
-              Empezar gratis
+              {t.courseCard.startFree}
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
             </Link>
           </div>
         ) : (
           <div className="mt-auto space-y-2">
             <p className="mb-1 text-xs leading-relaxed text-slate-500">
-              Curso de pago. Revisa la ficha para ver el temario y cómo obtener
-              acceso.
+              {t.courseCard.paidHint}
             </p>
             <Link
               to={`/cursos/${row.slug}`}
               className="focus-ring inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-brand-200 bg-white px-3 text-xs font-semibold text-brand-800 shadow-sm transition hover:bg-brand-50"
             >
-              Ver detalles del curso
+              {t.courseCard.seeDetails}
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
             </Link>
           </div>
@@ -133,6 +142,7 @@ export function StudentCourseCatalog({
   /** `false` en el catálogo público sin sesión: sin progreso ni "Sigue aprendiendo". */
   isAuthenticated?: boolean;
 }) {
+  const { t } = useI18n();
   const yours = courses.filter((c) => c.hasAccess);
   const locked = courses.filter((c) => !c.hasAccess);
 
@@ -147,15 +157,13 @@ export function StudentCourseCatalog({
           <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">
-                {isAuthenticated ? 'Tus cursos' : 'Gratis'}
+                {isAuthenticated ? t.courseCard.yoursEyebrow : t.courseCard.freeEyebrow}
               </p>
               <h2 className="text-xl font-bold tracking-tight text-slate-900">
-                {isAuthenticated ? 'Sigue aprendiendo' : 'Cursos gratuitos'}
+                {isAuthenticated ? t.courseCard.yoursTitle : t.courseCard.freeTitle}
               </h2>
               <p className="mt-1 max-w-2xl text-sm text-slate-600">
-                {isAuthenticated
-                  ? 'Entra al aula, marca tu progreso y usa el mentor IA con el contenido de cada lección.'
-                  : 'Crea tu cuenta gratis y empieza hoy. Tu progreso y tus notas se guardan en tu aula.'}
+                {isAuthenticated ? t.courseCard.yoursBody : t.courseCard.freeBody}
               </p>
             </div>
           </div>
@@ -175,13 +183,13 @@ export function StudentCourseCatalog({
         <section className="space-y-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-700">
-              Premium
+              {t.courseCard.paidEyebrow}
             </p>
             <h2 className="text-xl font-bold tracking-tight text-slate-900">
-              Cursos de pago
+              {t.courseCard.paidTitle}
             </h2>
             <p className="mt-1 max-w-2xl text-sm text-slate-600">
-              Revisa el temario de cada curso y cómo obtener acceso.
+              {t.courseCard.paidBody}
             </p>
           </div>
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

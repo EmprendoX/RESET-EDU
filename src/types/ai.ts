@@ -1,3 +1,5 @@
+import type { CourseLanguage } from './course';
+
 export type MentorMode =
   | 'class'
   | 'qna'
@@ -48,6 +50,11 @@ export interface MentorRequest {
   currentPageOrSlide?: number;
   /** Bearer de Supabase; solo para `/.netlify/functions/mentor-chat`. */
   accessToken?: string;
+  /**
+   * Idioma del curso. Solo lo usan las respuestas de prueba (modo demo): el
+   * servidor lo lee de la base de datos.
+   */
+  courseLanguage?: CourseLanguage;
 }
 
 export interface MentorResponse {

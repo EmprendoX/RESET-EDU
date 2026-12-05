@@ -7,6 +7,7 @@ import { TextLessonViewer } from './TextLessonViewer';
 import { VideoLessonPlayer } from './VideoLessonPlayer';
 import { UnsupportedFileViewer } from './UnsupportedFileViewer';
 import { QuizLessonViewer } from './QuizLessonViewer';
+import { useI18n } from '@/i18n';
 
 const PdfViewer = lazy(() =>
   import('./PdfViewer').then((m) => ({ default: m.PdfViewer })),
@@ -23,14 +24,15 @@ interface Props {
 }
 
 export function FileViewer({ lesson, loading, isError, onRetry }: Props) {
+  const { t } = useI18n();
   if (loading) {
-    return <FileLoadingState label="Cargando lección…" />;
+    return <FileLoadingState label={t.viewers.loadingLesson} />;
   }
   if (isError || !lesson) {
     return (
       <FileErrorState
-        title="Lección no disponible"
-        description="No pudimos cargar esta lección. Intenta de nuevo o vuelve al temario."
+        title={t.viewers.lessonUnavailable}
+        description={t.viewers.lessonUnavailableDescription}
         onRetry={onRetry}
       />
     );
@@ -67,7 +69,7 @@ export function FileViewer({ lesson, loading, isError, onRetry }: Props) {
   switch (fileType) {
     case 'pdf':
       return (
-        <Suspense fallback={<FileLoadingState label="Cargando PDF…" />}>
+        <Suspense fallback={<FileLoadingState label={t.viewers.loadingPdf} />}>
           <PdfViewer lesson={lesson} />
         </Suspense>
       );
@@ -75,7 +77,7 @@ export function FileViewer({ lesson, loading, isError, onRetry }: Props) {
       return <VideoLessonPlayer lesson={lesson} />;
     case 'pptx':
       return (
-        <Suspense fallback={<FileLoadingState label="Cargando presentación…" />}>
+        <Suspense fallback={<FileLoadingState label={t.viewers.loadingPresentation} />}>
           <PowerPointViewer lesson={lesson} />
         </Suspense>
       );
@@ -117,6 +119,7 @@ function MixedLessonView({
   lesson: Lesson;
   parts: LessonParts;
 }) {
+  const { t } = useI18n();
   const empty =
     !parts.hasText && !parts.hasVideo && !parts.hasPdf && !parts.hasOtherFile;
   return (
@@ -139,7 +142,7 @@ function MixedLessonView({
 
         {parts.hasPdf ? (
           <div className="h-[80vh] min-h-[480px] shrink-0">
-            <Suspense fallback={<FileLoadingState label="Cargando PDF…" />}>
+            <Suspense fallback={<FileLoadingState label={t.viewers.loadingPdf} />}>
               <PdfViewer lesson={lesson} embedded />
             </Suspense>
           </div>

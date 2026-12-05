@@ -13,6 +13,8 @@ import type { Lesson } from '@/types/lesson';
 import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
 import { LessonProgressBar } from './progress/LessonProgressBar';
 import { LessonNavigation } from './progress/LessonNavigation';
+import { LanguageSwitch } from '@/components/common/LanguageSwitch';
+import { useI18n } from '@/i18n';
 import { useAuth } from '@/hooks/useAuth';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils/cn';
@@ -48,6 +50,7 @@ export function ClassroomTopbar({
 }: Props) {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
+  const { t } = useI18n();
   const [signingOut, setSigningOut] = useState(false);
   const showSignOut = isSupabaseConfigured() && isAuthenticated;
 
@@ -74,7 +77,7 @@ export function ClassroomTopbar({
       <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-3 py-2.5 md:px-5">
         <Link
           to="/"
-          aria-label="Volver al inicio"
+          aria-label={t.common.backHome}
           className="focus-ring inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -111,25 +114,30 @@ export function ClassroomTopbar({
         <div className="hidden items-center gap-1 md:flex">
           <Link
             to="/dashboard"
+            title={t.header.myClassroom}
+            aria-label={t.header.myClassroom}
             className="focus-ring rounded-lg px-2 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
           >
             <span className="inline-flex items-center gap-1">
               <LayoutDashboard className="h-3.5 w-3.5" aria-hidden />
-              <span className="hidden lg:inline">Dashboard</span>
+              <span className="hidden xl:inline">{t.header.myClassroom}</span>
             </span>
           </Link>
           <Link
             to="/mi-negocio"
+            title={t.classroom.myBusiness}
+            aria-label={t.classroom.myBusiness}
             className="focus-ring rounded-lg px-2 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
           >
             <span className="inline-flex items-center gap-1">
               <Building2 className="h-3.5 w-3.5" aria-hidden />
-              <span className="hidden lg:inline">Mi negocio</span>
+              <span className="hidden xl:inline">{t.classroom.myBusiness}</span>
             </span>
           </Link>
         </div>
 
-        <div className="hidden lg:block">
+        {/* Abajo del contenido en pantallas medianas: aquí le quita espacio al título. */}
+        <div className="hidden xl:block">
           <LessonNavigation
             courseSlug={course?.slug ?? ''}
             previousLesson={previousLesson}
@@ -151,12 +159,14 @@ export function ClassroomTopbar({
               className="focus-ring inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-600 shadow-sm hover:bg-slate-50"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden />
-              Salir
+              {t.header.signOut}
             </button>
           ) : null}
+          <LanguageSwitch />
+          {/* En celular no cabe junto al botón de idioma. */}
           <span
-            className="focus-ring inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm"
-            aria-label={user.full_name ?? 'Cuenta'}
+            className="focus-ring hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm sm:inline-flex"
+            aria-label={user.full_name ?? t.classroom.account}
           >
             <User2 className="h-4 w-4" aria-hidden />
           </span>

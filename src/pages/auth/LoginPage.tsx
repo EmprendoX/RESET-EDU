@@ -12,6 +12,8 @@ import { getSafeNextParam } from '@/lib/auth/loginRedirect';
 import { mapAuthError } from '@/lib/auth/mapAuthError';
 import { Button } from '@/components/ui/Button';
 import { FullScreenSpinner } from '@/components/common';
+import { LanguageSwitch } from '@/components/common/LanguageSwitch';
+import { useI18n } from '@/i18n';
 
 type Mode = 'signin' | 'signup';
 
@@ -21,6 +23,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { isAuthenticated, authReady } = useAuth();
+  const { t } = useI18n();
 
   const [mode, setMode] = useState<Mode>(() =>
     searchParams.get('registro') === '1' ? 'signup' : 'signin',
@@ -28,7 +31,7 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [infoMessage, setInfoMessage] = useState<string | null>(() =>
-    searchParams.get('signedOut') === '1' ? 'Sesión cerrada.' : null,
+    searchParams.get('signedOut') === '1' ? t.common.signedOut : null,
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -48,7 +51,7 @@ export function LoginPage() {
   }
 
   if (!authReady) {
-    return <FullScreenSpinner label="Cargando sesión…" />;
+    return <FullScreenSpinner label={t.common.loadingSession} />;
   }
 
   if (isAuthenticated) {
@@ -58,10 +61,10 @@ export function LoginPage() {
   function validateForm(): string | null {
     const e = email.trim();
     if (!e || !e.includes('@')) {
-      return 'Introduce un correo electrónico válido.';
+      return t.auth.invalidEmail;
     }
     if (password.length < MIN_PASSWORD) {
-      return `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`;
+      return t.auth.passwordTooShort(MIN_PASSWORD);
     }
     return null;
   }
@@ -87,7 +90,7 @@ export function LoginPage() {
         setErrorMessage(mapAuthError(error));
         return;
       }
-      setInfoMessage('Sesión iniciada.');
+      setInfoMessage(t.auth.signedIn);
       navigate(targetPath, { replace: true });
     } catch (err) {
       setErrorMessage(mapAuthError(err));
@@ -127,15 +130,13 @@ export function LoginPage() {
       // Con confirmación de correo activa, Supabase no devuelve error si el
       // correo ya existe: responde un usuario sin identidades y no envía nada.
       if (data.user && data.user.identities?.length === 0) {
-        setErrorMessage(
-          'Ya existe una cuenta con ese correo. Inicia sesión o, si no recuerdas tu contraseña, usa "¿Olvidaste tu contraseña?".',
-        );
+        setErrorMessage(t.auth.accountExists);
         setMode('signin');
         setPassword('');
         return;
       }
       if (data.session) {
-        setInfoMessage('Cuenta creada. Vamos a configurar tu negocio.');
+        setInfoMessage(t.auth.accountCreated);
         // Onboarding (FR-006): si el usuario no especificó destino, llevamos al
         // perfil de negocio para que la IA pueda personalizar respuestas.
         const destination =
@@ -145,8 +146,7 @@ export function LoginPage() {
         navigate(destination, { replace: true });
         return;
       }
-      let confirmMsg =
-        'Revisa tu correo para confirmar tu cuenta antes de iniciar sesión.';
+      let confirmMsg = t.auth.confirmEmail;
       if (
         import.meta.env.DEV &&
         (base.includes('localhost') || base.includes('127.0.0.1'))
@@ -165,14 +165,15 @@ export function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
+      <div className="absolute right-4 top-4">
+        <LanguageSwitch />
+      </div>
       <div className="mb-8 text-center">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          {mode === 'signin' ? 'Iniciar sesión' : 'Crear cuenta'}
+          {mode === 'signin' ? t.auth.signInTitle : t.auth.signUpTitle}
         </h1>
         <p className="mt-2 text-sm text-slate-600">
-          {mode === 'signin'
-            ? 'Accede con tu correo y contraseña.'
-            : 'Regístrate con correo y contraseña.'}
+          {mode === 'signin' ? t.auth.signInSubtitle : t.auth.signUpSubtitle}
         </p>
       </div>
 
@@ -190,7 +191,7 @@ export function LoginPage() {
             setInfoMessage(null);
           }}
         >
-          Entrar
+          {t.auth.signInTab}
         </button>
         <button
           type="button"
@@ -205,7 +206,7 @@ export function LoginPage() {
             setInfoMessage(null);
           }}
         >
-          Crear cuenta
+          {t.auth.signUpTab}
         </button>
       </div>
 
@@ -236,7 +237,7 @@ export function LoginPage() {
             htmlFor="login-email"
             className="mb-1 block text-xs font-medium text-slate-700"
           >
-            Correo
+            {t.auth.email}
           </label>
           <input
             id="login-email"
@@ -253,7 +254,7 @@ export function LoginPage() {
             htmlFor="login-password"
             className="mb-1 block text-xs font-medium text-slate-700"
           >
-            Contraseña
+            {t.auth.password}
           </label>
           <input
             id="login-password"
@@ -274,7 +275,7 @@ export function LoginPage() {
           size="lg"
           loading={submitting}
         >
-          {mode === 'signin' ? 'Entrar' : 'Registrarse'}
+          {mode === 'signin' ? t.auth.signInButton : t.auth.signUpButton}
         </Button>
 
         {mode === 'signin' ? (
@@ -283,7 +284,7 @@ export function LoginPage() {
               to="/forgot-password"
               className="font-medium text-brand-600 hover:text-brand-700"
             >
-              ¿Olvidaste tu contraseña?
+              {t.auth.forgotLink}
             </Link>
           </p>
         ) : null}
@@ -291,7 +292,7 @@ export function LoginPage() {
 
       <p className="mt-8 text-center text-sm text-slate-500">
         <Link to="/" className="font-medium text-brand-600 hover:text-brand-700">
-          Volver al inicio
+          {t.common.backHome}
         </Link>
       </p>
     </main>

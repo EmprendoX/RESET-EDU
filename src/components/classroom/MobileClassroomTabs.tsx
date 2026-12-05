@@ -1,6 +1,7 @@
 import { BookOpen, ListTree, NotebookPen, Sparkles } from 'lucide-react';
 import type { MobileTab } from '@/types/classroom';
 import { cn } from '@/lib/utils/cn';
+import { useI18n } from '@/i18n';
 
 interface Props {
   active: MobileTab;
@@ -8,24 +9,25 @@ interface Props {
   className?: string;
 }
 
-const TABS: Array<{ id: MobileTab; label: string; Icon: typeof BookOpen }> = [
-  { id: 'content', label: 'Contenido', Icon: BookOpen },
-  { id: 'syllabus', label: 'Temario', Icon: ListTree },
-  { id: 'notes', label: 'Notas', Icon: NotebookPen },
-  { id: 'mentor', label: 'Mentor', Icon: Sparkles },
+const TABS: Array<{ id: MobileTab; Icon: typeof BookOpen }> = [
+  { id: 'content', Icon: BookOpen },
+  { id: 'syllabus', Icon: ListTree },
+  { id: 'notes', Icon: NotebookPen },
+  { id: 'mentor', Icon: Sparkles },
 ];
 
 export function MobileClassroomTabs({ active, onChange, className }: Props) {
+  const { t } = useI18n();
   return (
     <nav
       role="tablist"
-      aria-label="Secciones del Aula"
+      aria-label={t.classroom.sectionsAria}
       className={cn(
         'sticky bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white/95 backdrop-blur',
         className,
       )}
     >
-      {TABS.map(({ id, label, Icon }) => {
+      {TABS.map(({ id, Icon }) => {
         const isActive = id === active;
         return (
           <button
@@ -49,7 +51,7 @@ export function MobileClassroomTabs({ active, onChange, className }: Props) {
               )}
               aria-hidden
             />
-            <span>{label}</span>
+            <span>{t.classroom.tabs[id]}</span>
           </button>
         );
       })}

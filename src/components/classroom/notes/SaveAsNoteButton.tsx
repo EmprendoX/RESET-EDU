@@ -3,6 +3,7 @@ import type { CreateNoteInput } from '@/types/notes';
 import { Button } from '@/components/ui/Button';
 import { useState } from 'react';
 import { truncate } from '@/lib/utils/format';
+import { useI18n } from '@/i18n';
 
 interface Props {
   courseId: string | undefined;
@@ -29,8 +30,9 @@ export function SaveAsNoteButton({
   onSave,
   size = 'sm',
   variant = 'outline',
-  label = 'Guardar como nota',
+  label,
 }: Props) {
+  const { t } = useI18n();
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState(false);
 
@@ -68,7 +70,7 @@ export function SaveAsNoteButton({
         )
       }
     >
-      {saved ? 'Guardada' : label}
+      {saved ? t.notes.savedNote : (label ?? t.notes.saveAsNote)}
     </Button>
   );
 }

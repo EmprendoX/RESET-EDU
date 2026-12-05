@@ -16,6 +16,7 @@ export const courseMetadataSchema = z
     description: z.string().max(20000, 'Máximo 20,000 caracteres'),
     category: z.string().max(100, 'Máximo 100 caracteres'),
     level: z.enum(['beginner', 'intermediate', 'advanced']),
+    language: z.enum(['es', 'en']),
     cover_image_url: z
       .string()
       .max(2000)

@@ -1,6 +1,7 @@
 import { NotebookPen, Sparkles } from 'lucide-react';
 import type { RightPanelTab } from '@/types/classroom';
 import { cn } from '@/lib/utils/cn';
+import { useI18n } from '@/i18n';
 
 interface Props {
   activeTab: RightPanelTab;
@@ -11,11 +12,10 @@ interface Props {
   showHeader?: boolean;
 }
 
-const TABS: Array<{ id: RightPanelTab; label: string; Icon: typeof NotebookPen }> =
-  [
-    { id: 'notes', label: 'Notas', Icon: NotebookPen },
-    { id: 'mentor', label: 'Mentor IA', Icon: Sparkles },
-  ];
+const TABS: Array<{ id: RightPanelTab; Icon: typeof NotebookPen }> = [
+  { id: 'notes', Icon: NotebookPen },
+  { id: 'mentor', Icon: Sparkles },
+];
 
 export function RightLearningPanel({
   activeTab,
@@ -25,9 +25,10 @@ export function RightLearningPanel({
   className,
   showHeader = true,
 }: Props) {
+  const { t } = useI18n();
   return (
     <aside
-      aria-label="Panel de notas y mentor"
+      aria-label={t.classroom.rightPanelAria}
       className={cn(
         'flex h-full min-h-0 flex-col border-l border-slate-200 bg-white',
         className,
@@ -36,10 +37,10 @@ export function RightLearningPanel({
       {showHeader ? (
         <div
           role="tablist"
-          aria-label="Notas o Mentor IA"
+          aria-label={t.classroom.rightTabsAria}
           className="flex shrink-0 border-b border-slate-200"
         >
-          {TABS.map(({ id, label, Icon }) => {
+          {TABS.map(({ id, Icon }) => {
             const isActive = id === activeTab;
             return (
               <button
@@ -57,7 +58,7 @@ export function RightLearningPanel({
                 )}
               >
                 <Icon className="h-4 w-4" aria-hidden />
-                {label}
+                {t.classroom.rightTabs[id]}
               </button>
             );
           })}

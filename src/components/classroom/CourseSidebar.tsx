@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils/cn';
 import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
+import { useI18n } from '@/i18n';
 
 interface Props {
   structure: CourseStructure | null | undefined;
@@ -37,16 +38,6 @@ const FILE_TYPE_ICONS: Record<FileType, LucideIcon> = {
   quiz: ListChecks,
 };
 
-const FILE_TYPE_LABELS: Record<FileType, string> = {
-  pdf: 'PDF',
-  video: 'Video',
-  pptx: 'Presentación',
-  text: 'Texto',
-  mixed: 'Mixto',
-  unsupported: 'Recurso',
-  quiz: 'Examen',
-};
-
 export function CourseSidebar({
   structure,
   currentLessonId,
@@ -57,10 +48,11 @@ export function CourseSidebar({
   onLessonNavigate,
   className,
 }: Props) {
+  const { t } = useI18n();
   if (isLoading) {
     return (
       <aside
-        aria-label="Temario del curso"
+        aria-label={t.classroom.syllabusAria}
         className={cn(
           'h-full overflow-y-auto border-r border-slate-200 bg-white',
           className,
@@ -73,14 +65,14 @@ export function CourseSidebar({
   if (isError) {
     return (
       <aside
-        aria-label="Temario del curso"
+        aria-label={t.classroom.syllabusAria}
         className={cn(
           'h-full overflow-y-auto border-r border-slate-200 bg-white',
           className,
         )}
       >
         <ErrorState
-          title="No pudimos cargar el temario"
+          title={t.classroom.syllabusError}
           onRetry={onRetry}
           compact
         />
@@ -90,15 +82,15 @@ export function CourseSidebar({
   if (!structure || structure.lessons.length === 0) {
     return (
       <aside
-        aria-label="Temario del curso"
+        aria-label={t.classroom.syllabusAria}
         className={cn(
           'h-full overflow-y-auto border-r border-slate-200 bg-white',
           className,
         )}
       >
         <EmptyState
-          title="Este curso aún no tiene lecciones"
-          description="El instructor está armando el contenido. Vuelve más tarde."
+          title={t.classroom.noLessonsYetTitle}
+          description={t.classroom.noLessonsYetDescription}
           compact
         />
       </aside>
@@ -109,7 +101,7 @@ export function CourseSidebar({
 
   return (
     <aside
-      aria-label="Temario del curso"
+      aria-label={t.classroom.syllabusAria}
       className={cn(
         'scrollbar-thin h-full overflow-y-auto border-r border-slate-200 bg-white',
         className,
@@ -117,7 +109,7 @@ export function CourseSidebar({
     >
       <div className="border-b border-slate-100 p-4">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-          Temario
+          {t.classroom.syllabus}
         </p>
         <h2 className="mt-1 text-sm font-semibold text-slate-900">
           {structure.course.title}
@@ -282,6 +274,7 @@ function SidebarLessonItem({
   onLessonNavigate?: () => void;
 }) {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const Icon = FILE_TYPE_ICONS[lesson.file_type] ?? FileText;
 
   const status: LessonStatusVisual = isCurrent
@@ -332,7 +325,7 @@ function SidebarLessonItem({
           <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-400">
             <span className="inline-flex items-center gap-1">
               <Icon className="h-3 w-3" aria-hidden />
-              {FILE_TYPE_LABELS[lesson.file_type]}
+              {t.courseDetail.lessonTypes[lesson.file_type]}
             </span>
             {lesson.duration_minutes ? (
               <span aria-hidden>·</span>

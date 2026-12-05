@@ -13,6 +13,10 @@ interface ImportMetaEnv {
   readonly VITE_ACADEMY_HERO_TITLE?: string;
   readonly VITE_ACADEMY_HERO_SUBTITLE?: string;
   readonly VITE_ACADEMY_HERO_BODY?: string;
+  readonly VITE_ACADEMY_DESCRIPTION_EN?: string;
+  readonly VITE_ACADEMY_HERO_TITLE_EN?: string;
+  readonly VITE_ACADEMY_HERO_SUBTITLE_EN?: string;
+  readonly VITE_ACADEMY_HERO_BODY_EN?: string;
   readonly VITE_ACADEMY_COLOR?: string;
   readonly VITE_ACADEMY_CONTACT_URL?: string;
   readonly VITE_ACADEMY_CURRENCY?: string;

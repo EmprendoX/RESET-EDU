@@ -17,6 +17,7 @@ import { configurePdfWorker } from '@/lib/files/pdfWorker';
 import { getFileNameFromUrl } from '@/lib/files/fileType';
 import { useResolvedAssetUrl } from '@/hooks/useResolvedAssetUrl';
 import { cn } from '@/lib/utils/cn';
+import { useI18n } from '@/i18n';
 
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
@@ -31,6 +32,7 @@ interface Props {
 const ZOOM_STEPS = [0.6, 0.75, 0.9, 1.0, 1.15, 1.3, 1.5, 1.75, 2.0];
 
 export function PdfViewer({ lesson, embedded }: Props) {
+  const { t } = useI18n();
   const rawUrl = lesson.pdf_url || lesson.file_url || '';
   const {
     url: resolvedUrl,
@@ -48,8 +50,8 @@ export function PdfViewer({ lesson, embedded }: Props) {
   const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
 
   const fileName = useMemo(
-    () => getFileNameFromUrl(rawUrl) ?? 'Documento.pdf',
-    [rawUrl],
+    () => getFileNameFromUrl(rawUrl) ?? t.viewers.pdfDefaultName,
+    [rawUrl, t],
   );
 
   // file prop must be stable to avoid re-fetches.
@@ -75,21 +77,22 @@ export function PdfViewer({ lesson, embedded }: Props) {
   if (!rawUrl) {
     return (
       <FileErrorState
-        title="PDF no disponible"
-        description="Esta lección no tiene un PDF configurado."
+        title={t.viewers.pdfUnavailable}
+        description={t.viewers.pdfMissing}
       />
     );
   }
   if (resolvingUrl) {
-    return <FileLoadingState label="Preparando PDF…" />;
+    return <FileLoadingState label={t.viewers.preparingPdf} />;
   }
   if (resolveError || !url) {
+    if (resolveError) {
+      console.error('[pdf] No se pudo abrir el archivo', resolveError);
+    }
     return (
       <FileErrorState
-        title="No pudimos cargar el PDF"
-        description={
-          resolveError?.message ?? 'No se pudo generar la URL firmada.'
-        }
+        title={t.viewers.pdfError}
+        description={t.viewers.pdfLinkError}
       />
     );
   }
@@ -147,7 +150,7 @@ export function PdfViewer({ lesson, embedded }: Props) {
             variant="ghost"
             onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
             disabled={pageNumber <= 1}
-            aria-label="Página anterior"
+            aria-label={t.viewers.previousPage}
           >
             <ChevronLeft className="h-4 w-4" aria-hidden />
           </Button>
@@ -166,7 +169,7 @@ export function PdfViewer({ lesson, embedded }: Props) {
               )
             }
             disabled={Boolean(numPages && pageNumber >= numPages)}
-            aria-label="Página siguiente"
+            aria-label={t.viewers.nextPage}
           >
             <ChevronRight className="h-4 w-4" aria-hidden />
           </Button>
@@ -175,7 +178,7 @@ export function PdfViewer({ lesson, embedded }: Props) {
             size="sm"
             variant="ghost"
             onClick={() => changeScale(-1)}
-            aria-label="Reducir zoom"
+            aria-label={t.viewers.zoomOut}
           >
             <Minus className="h-4 w-4" aria-hidden />
           </Button>
@@ -186,7 +189,7 @@ export function PdfViewer({ lesson, embedded }: Props) {
             size="sm"
             variant="ghost"
             onClick={() => changeScale(1)}
-            aria-label="Aumentar zoom"
+            aria-label={t.viewers.zoomIn}
           >
             <Plus className="h-4 w-4" aria-hidden />
           </Button>
@@ -194,12 +197,12 @@ export function PdfViewer({ lesson, embedded }: Props) {
             size="sm"
             variant="ghost"
             onClick={requestFullscreen}
-            aria-label="Pantalla completa"
+            aria-label={t.viewers.fullscreen}
           >
             <Maximize2 className="h-4 w-4" aria-hidden />
           </Button>
           <a href={url} target="_blank" rel="noopener noreferrer">
-            <Button size="sm" variant="ghost" aria-label="Abrir en pestaña">
+            <Button size="sm" variant="ghost" aria-label={t.viewers.openInNewTab}>
               <ExternalLink className="h-4 w-4" aria-hidden />
             </Button>
           </a>
@@ -215,8 +218,8 @@ export function PdfViewer({ lesson, embedded }: Props) {
       >
         {loadError ? (
           <FileErrorState
-            title="No pudimos cargar el PDF"
-            description="Verifica tu conexión o abre el archivo en una pestaña nueva."
+            title={t.viewers.pdfError}
+            description={t.viewers.pdfErrorDescription}
             fallbackUrl={url}
             onRetry={() => {
               setLoadError(null);
@@ -228,10 +231,10 @@ export function PdfViewer({ lesson, embedded }: Props) {
             file={file}
             onLoadSuccess={handleLoadSuccess}
             onLoadError={handleLoadError}
-            loading={<FileLoadingState label="Cargando PDF…" />}
+            loading={<FileLoadingState label={t.viewers.loadingPdf} />}
             error={
               <FileErrorState
-                title="No pudimos cargar el PDF"
+                title={t.viewers.pdfError}
                 fallbackUrl={url}
               />
             }
@@ -242,7 +245,7 @@ export function PdfViewer({ lesson, embedded }: Props) {
               width={pageWidth ?? undefined}
               renderAnnotationLayer
               renderTextLayer
-              loading={<FileLoadingState label="Renderizando página…" />}
+              loading={<FileLoadingState label={t.viewers.loadingPage} />}
               className="overflow-hidden rounded-lg bg-white shadow"
             />
           </Document>

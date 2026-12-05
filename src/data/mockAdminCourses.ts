@@ -98,6 +98,7 @@ const marketingCourse: Course = {
     'https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1200&q=80',
   category: 'Marketing',
   level: 'beginner',
+  language: 'es',
   structure_type: 'modular',
   status: 'published',
   is_featured: true,
@@ -259,9 +260,9 @@ function lessonSeed(
     id: lessonId,
     course_id: courseId,
     title,
-    description: `Lección ${order} del curso lineal demo.`,
-    content_text: `## ${title}\n\nContenido de ejemplo para la lección ${order}.`,
-    ai_context: `Contexto IA demo para ${title}.`,
+    description: `Lesson ${order} of the English demo course.`,
+    content_text: `## ${title}\n\nSample content for lesson ${order}.`,
+    ai_context: `Demo AI context for ${title}.`,
     file_type: fileType,
     duration_minutes: 10 + order * 2,
     order_index: order,
@@ -276,21 +277,22 @@ function buildLinearDemoStructure(): CourseStructure {
   return {
     course: {
       id: linearId,
-      title: 'Intro lineal (demo)',
+      title: 'Getting started (demo)',
       slug: linearSlug,
       description:
-        'Curso de demostración con estructura lineal y tres lecciones de texto.',
-      short_description: 'Demo lineal · tres lecciones publicadas',
+        'Demo course in English with a linear structure and three text lessons.',
+      short_description: 'English demo · three published lessons',
       cover_image_url:
         'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80',
       category: 'General',
       level: 'beginner',
+      language: 'en',
       structure_type: 'linear',
       status: 'published',
       is_featured: false,
       is_free: true,
       ai_context:
-        'Curso corto de demostración lineal. Mantén respuestas breves y ejemplos genéricos.',
+        'Short linear demo course in English. Keep answers brief with generic examples.',
       created_by: 'admin_demo',
       created_at: '2026-04-01T10:00:00.000Z',
       updated_at: '2026-04-20T14:00:00.000Z',
@@ -299,9 +301,9 @@ function buildLinearDemoStructure(): CourseStructure {
     modules: [],
     sections: [],
     lessons: [
-      lessonSeed(linearId, 'lesson_lin_1', 1, 'Bienvenida', 'text'),
-      lessonSeed(linearId, 'lesson_lin_2', 2, 'Conceptos clave', 'text'),
-      lessonSeed(linearId, 'lesson_lin_3', 3, 'Próximos pasos', 'text'),
+      lessonSeed(linearId, 'lesson_lin_1', 1, 'Welcome', 'text'),
+      lessonSeed(linearId, 'lesson_lin_2', 2, 'Key concepts', 'text'),
+      lessonSeed(linearId, 'lesson_lin_3', 3, 'Next steps', 'text'),
     ],
   };
 }
@@ -321,6 +323,7 @@ function buildModularDemoStructure(): CourseStructure {
         'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=1200&q=80',
       category: 'Ventas',
       level: 'intermediate',
+      language: 'es',
       structure_type: 'modular',
       status: 'published',
       is_featured: false,

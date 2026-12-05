@@ -2,6 +2,7 @@ import { Film } from 'lucide-react';
 import type { Lesson } from '@/types/lesson';
 import { FileErrorState } from '@/components/common/FileErrorState';
 import { cn } from '@/lib/utils/cn';
+import { useI18n } from '@/i18n';
 
 interface Props {
   lesson: Lesson;
@@ -9,12 +10,13 @@ interface Props {
 }
 
 export function VideoLessonPlayer({ lesson, embedded }: Props) {
+  const { t } = useI18n();
   const url = lesson.video_url;
   if (!url) {
     return (
       <FileErrorState
-        title="Video no disponible"
-        description="Esta lección no tiene un video configurado."
+        title={t.viewers.videoUnavailable}
+        description={t.viewers.videoMissing}
       />
     );
   }
@@ -23,8 +25,8 @@ export function VideoLessonPlayer({ lesson, embedded }: Props) {
   if (!embedUrl) {
     return (
       <FileErrorState
-        title="Video no soportado"
-        description="No reconocemos el proveedor del video. Ábrelo en la fuente original."
+        title={t.viewers.videoUnsupported}
+        description={t.viewers.videoUnsupportedDescription}
         fallbackUrl={url}
       />
     );
@@ -39,7 +41,7 @@ export function VideoLessonPlayer({ lesson, embedded }: Props) {
         style={{ aspectRatio: vertical ? '9 / 16' : '16 / 9' }}
       >
         <iframe
-          title={`Video de la lección: ${lesson.title}`}
+          title={t.viewers.videoFrameTitle(lesson.title)}
           src={embedUrl}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           referrerPolicy="strict-origin-when-cross-origin"

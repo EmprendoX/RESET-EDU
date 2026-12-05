@@ -1,5 +1,6 @@
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
+import { useI18n } from '@/i18n';
 
 interface Props {
   title?: string;
@@ -11,13 +12,17 @@ interface Props {
 }
 
 export function ErrorState({
-  title = 'Algo salió mal',
-  description = 'No pudimos cargar el contenido. Intenta de nuevo en un momento.',
+  title,
+  description,
   onRetry,
-  retryLabel = 'Reintentar',
+  retryLabel,
   className,
   compact,
 }: Props) {
+  const { t } = useI18n();
+  title ??= t.common.errorTitle;
+  description ??= t.common.errorDescription;
+  retryLabel ??= t.common.retry;
   return (
     <div
       role="alert"

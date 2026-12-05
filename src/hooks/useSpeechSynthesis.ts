@@ -16,18 +16,20 @@ function stripMarkdownForSpeech(text: string): string {
     .trim();
 }
 
-function pickSpanishVoice(
+/** Voz del idioma pedido (`es-MX`, `en-US`…): primero la exacta, luego cualquiera del idioma. */
+function pickVoice(
   voices: ReadonlyArray<SpeechSynthesisVoice>,
+  locale: string,
 ): SpeechSynthesisVoice | null {
-  const by =
-    (prefix: string) =>
-    (v: SpeechSynthesisVoice) =>
-      v.lang.toLowerCase().startsWith(prefix);
+  const wanted = locale.toLowerCase();
+  const base = wanted.split('-')[0];
+  const lang = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace('_', '-');
+  const preferred =
+    base === 'es' ? ['es-mx', 'es-es', 'es-us'] : base === 'en' ? ['en-us', 'en-gb'] : [];
   return (
-    voices.find(by('es-es')) ??
-    voices.find(by('es-mx')) ??
-    voices.find(by('es-ar')) ??
-    voices.find((v) => v.lang.toLowerCase().startsWith('es')) ??
+    voices.find((v) => lang(v) === wanted) ??
+    preferred.map((p) => voices.find((v) => lang(v) === p)).find(Boolean) ??
+    voices.find((v) => lang(v).startsWith(base)) ??
     null
   );
 }
@@ -90,7 +92,7 @@ export function useSpeechSynthesis() {
   }, [isSupported]);
 
   const speak = useCallback(
-    (id: string, rawText: string) => {
+    (id: string, rawText: string, locale = 'es-MX') => {
       if (!isSupported) return;
       void voicesTick;
       const plain = stripMarkdownForSpeech(rawText);
@@ -99,8 +101,8 @@ export function useSpeechSynthesis() {
       window.speechSynthesis.cancel();
 
       const utterance = new SpeechSynthesisUtterance(plain);
-      utterance.lang = 'es-ES';
-      const voice = pickSpanishVoice(window.speechSynthesis.getVoices());
+      utterance.lang = locale;
+      const voice = pickVoice(window.speechSynthesis.getVoices(), locale);
       if (voice) {
         utterance.voice = voice;
       }

@@ -1,4 +1,9 @@
-import type { CourseStatus, CourseLevel, StructureType } from './course';
+import type {
+  CourseLanguage,
+  CourseLevel,
+  CourseStatus,
+  StructureType,
+} from './course';
 import type { FileType, LessonStatus } from './lesson';
 
 export type AdminCourseFilterStatus = 'all' | CourseStatus;
@@ -18,6 +23,7 @@ export interface CourseMetadataFormValues {
   description: string;
   category: string;
   level: CourseLevel;
+  language: CourseLanguage;
   cover_image_url: string;
   structure_type: StructureType;
   status: CourseStatus;

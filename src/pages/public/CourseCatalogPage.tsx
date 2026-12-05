@@ -14,19 +14,24 @@ import {
 } from '@/components/student/StudentCourseCatalog';
 import { PublicSiteHeader } from '@/components/public/PublicSiteHeader';
 import { EmptyState } from '@/components/common/EmptyState';
-import type { CourseLevel } from '@/types/course';
+import type { CourseLanguage, CourseLevel } from '@/types/course';
+import { useI18n } from '@/i18n';
+import { sortByLanguageFirst } from '@/lib/courses/sortByLanguage';
 
 type SortKey = 'recommended' | 'newest' | 'title';
 type AccessFilter = 'all' | 'free' | 'premium';
 type LevelFilter = 'all' | CourseLevel;
+type LanguageFilter = 'all' | CourseLanguage;
 
 /**
- * FR-003 — Catálogo público con filtros: búsqueda, categoría, nivel,
- * gratis/premium y orden. Filtros aplicados en cliente sobre las filas
+ * FR-003 — Catálogo público con filtros: búsqueda, idioma del curso,
+ * categoría, nivel, gratis/premium y orden. Por defecto muestra los cursos
+ * en el idioma de la página. Filtros aplicados en cliente sobre las filas
  * devueltas por `loadCourseCatalogRows`.
  */
 export function CourseCatalogPage() {
   const { user, authReady, isAuthenticated } = useAuth();
+  const { t, lang, locale } = useI18n();
 
   const q = useQuery({
     queryKey: queryKeys.catalog.rowsForUser(user.id, user.role),
@@ -39,14 +44,19 @@ export function CourseCatalogPage() {
   const [level, setLevel] = useState<LevelFilter>('all');
   const [access, setAccess] = useState<AccessFilter>('all');
   const [sort, setSort] = useState<SortKey>('recommended');
+  // null = seguir el idioma de la página (hasta que el visitante elija otro).
+  const [languageChoice, setLanguageChoice] = useState<LanguageFilter | null>(
+    null,
+  );
+  const language: LanguageFilter = languageChoice ?? lang;
 
   const categories = useMemo(() => {
     const set = new Set<string>();
     for (const row of q.data ?? []) {
       if (row.category && row.category.trim()) set.add(row.category.trim());
     }
-    return Array.from(set).sort((a, b) => a.localeCompare(b, 'es'));
-  }, [q.data]);
+    return Array.from(set).sort((a, b) => a.localeCompare(b, locale));
+  }, [q.data, locale]);
 
   const filtered = useMemo<CourseCatalogRow[]>(() => {
     const base = q.data ?? [];
@@ -59,6 +69,7 @@ export function CourseCatalogPage() {
           (c.category ?? '').toLowerCase().includes(term);
         if (!hit) return false;
       }
+      if (language !== 'all' && (c.language ?? 'es') !== language) return false;
       if (category !== 'all' && c.category !== category) return false;
       if (level !== 'all' && c.level !== level) return false;
       if (access === 'free' && c.is_free !== true) return false;
@@ -66,8 +77,9 @@ export function CourseCatalogPage() {
       return true;
     });
     if (sort === 'recommended') {
-      // Mantenemos el orden de loadCourseCatalogRows (acceso primero, luego título).
-      return out;
+      // Orden de loadCourseCatalogRows (acceso primero, luego título), con los
+      // cursos del idioma de la página primero cuando se ven todos.
+      return sortByLanguageFirst(out, lang);
     }
     const copy = [...out];
     if (sort === 'newest') {
@@ -77,16 +89,26 @@ export function CourseCatalogPage() {
         return bd.localeCompare(ad);
       });
     } else if (sort === 'title') {
-      copy.sort((a, b) => a.title.localeCompare(b.title, 'es'));
+      copy.sort((a, b) => a.title.localeCompare(b.title, locale));
     }
     return copy;
-  }, [q.data, search, category, level, access, sort]);
+  }, [q.data, search, language, category, level, access, sort, lang, locale]);
+
+  // ¿El único filtro que deja la lista vacía es el idioma?
+  const onlyLanguageHides =
+    filtered.length === 0 &&
+    language !== 'all' &&
+    (q.data ?? []).length > 0 &&
+    !search.trim() &&
+    category === 'all' &&
+    level === 'all' &&
+    access === 'all';
 
   if (!authReady) {
     return (
       <>
         <PublicSiteHeader />
-        <FullScreenSpinner label="Cargando…" />
+        <FullScreenSpinner />
       </>
     );
   }
@@ -97,29 +119,28 @@ export function CourseCatalogPage() {
       <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
         <nav className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
           <Link to="/" className="hover:text-slate-800">
-            Inicio
+            {t.common.home}
           </Link>
           <span aria-hidden className="text-slate-400">
             /
           </span>
-          <span className="text-slate-800">Cursos</span>
+          <span className="text-slate-800">{t.common.courses}</span>
         </nav>
 
         <header>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Catálogo de cursos
+            {t.catalog.title}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Explora lo publicado. Con acceso podrás continuar en el aula; si un
-            curso es de pago, necesitas matrícula activa.
+            {t.catalog.subtitle}
           </p>
         </header>
 
         <section
-          aria-label="Filtros de catálogo"
-          className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm md:grid-cols-[1fr_repeat(4,minmax(0,auto))]"
+          aria-label={t.catalog.filtersLabel}
+          className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:grid-cols-2 lg:grid-cols-5"
         >
-          <label className="relative block">
+          <label className="relative block sm:col-span-2 lg:col-span-5">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
               aria-hidden
@@ -128,17 +149,27 @@ export function CourseCatalogPage() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar curso o categoría…"
+              placeholder={t.catalog.searchPlaceholder}
               className="focus-ring h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 shadow-sm"
             />
           </label>
           <select
+            value={language}
+            onChange={(e) => setLanguageChoice(e.target.value as LanguageFilter)}
+            className="focus-ring h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm"
+            aria-label={t.catalog.languageLabel}
+          >
+            <option value="es">{t.catalog.languageOptions.es}</option>
+            <option value="en">{t.catalog.languageOptions.en}</option>
+            <option value="all">{t.catalog.languageOptions.all}</option>
+          </select>
+          <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             className="focus-ring h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm"
-            aria-label="Categoría"
+            aria-label={t.catalog.categoryLabel}
           >
-            <option value="all">Todas las categorías</option>
+            <option value="all">{t.catalog.allCategories}</option>
             {categories.map((c) => (
               <option key={c} value={c}>
                 {c}
@@ -149,32 +180,32 @@ export function CourseCatalogPage() {
             value={level}
             onChange={(e) => setLevel(e.target.value as LevelFilter)}
             className="focus-ring h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm"
-            aria-label="Nivel"
+            aria-label={t.catalog.levelLabel}
           >
-            <option value="all">Todos los niveles</option>
-            <option value="beginner">Principiante</option>
-            <option value="intermediate">Intermedio</option>
-            <option value="advanced">Avanzado</option>
+            <option value="all">{t.catalog.allLevels}</option>
+            <option value="beginner">{t.levels.beginner}</option>
+            <option value="intermediate">{t.levels.intermediate}</option>
+            <option value="advanced">{t.levels.advanced}</option>
           </select>
           <select
             value={access}
             onChange={(e) => setAccess(e.target.value as AccessFilter)}
             className="focus-ring h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm"
-            aria-label="Precio"
+            aria-label={t.catalog.priceLabel}
           >
-            <option value="all">Gratis y premium</option>
-            <option value="free">Solo gratis</option>
-            <option value="premium">Solo premium</option>
+            <option value="all">{t.catalog.priceAll}</option>
+            <option value="free">{t.catalog.priceFree}</option>
+            <option value="premium">{t.catalog.pricePremium}</option>
           </select>
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
             className="focus-ring h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 shadow-sm"
-            aria-label="Ordenar"
+            aria-label={t.catalog.sortLabel}
           >
-            <option value="recommended">Recomendado</option>
-            <option value="newest">Más nuevos</option>
-            <option value="title">Título A→Z</option>
+            <option value="recommended">{t.catalog.sortRecommended}</option>
+            <option value="newest">{t.catalog.sortNewest}</option>
+            <option value="title">{t.catalog.sortTitle}</option>
           </select>
         </section>
 
@@ -182,18 +213,32 @@ export function CourseCatalogPage() {
           <LoadingSkeleton variant="sidebar" rows={4} />
         ) : q.isError ? (
           <ErrorState
-            title="No pudimos cargar el catálogo"
+            title={t.catalog.loadError}
             onRetry={() => void q.refetch()}
           />
         ) : !q.data?.length ? (
           <EmptyState
-            title="Sin cursos publicados"
-            description="Cuando se publiquen cursos aparecerán aquí."
+            title={t.catalog.emptyTitle}
+            description={t.catalog.emptyDescription}
+          />
+        ) : onlyLanguageHides ? (
+          <EmptyState
+            title={t.catalog.noCoursesInLanguage[language]}
+            description={t.catalog.noCoursesInLanguageDescription}
+            action={
+              <button
+                type="button"
+                onClick={() => setLanguageChoice('all')}
+                className="focus-ring inline-flex h-9 items-center rounded-lg bg-brand-600 px-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700"
+              >
+                {t.catalog.seeAllLanguages}
+              </button>
+            }
           />
         ) : filtered.length === 0 ? (
           <EmptyState
-            title="Sin resultados con esos filtros"
-            description="Prueba a quitar algún filtro o usar otra búsqueda."
+            title={t.catalog.noResultsTitle}
+            description={t.catalog.noResultsDescription}
           />
         ) : (
           <StudentCourseCatalog

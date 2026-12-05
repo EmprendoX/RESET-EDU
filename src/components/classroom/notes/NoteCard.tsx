@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/utils/cn';
 import { truncate } from '@/lib/utils/format';
 import { timeAgo } from '@/lib/utils/time';
+import { useI18n } from '@/i18n';
 
 interface Props {
   note: Note;
@@ -22,11 +23,11 @@ interface Props {
 
 const SOURCE_META: Record<
   NoteSource,
-  { label: string; tone: 'note' | 'ai' | 'brand'; Icon: typeof NotebookPen }
+  { tone: 'note' | 'ai' | 'brand'; Icon: typeof NotebookPen }
 > = {
-  manual: { label: 'Manual', tone: 'note', Icon: NotebookPen },
-  ai: { label: 'IA', tone: 'ai', Icon: Sparkles },
-  selection: { label: 'Selección', tone: 'brand', Icon: TextSelect },
+  manual: { tone: 'note', Icon: NotebookPen },
+  ai: { tone: 'ai', Icon: Sparkles },
+  selection: { tone: 'brand', Icon: TextSelect },
 };
 
 export function NoteCard({
@@ -36,6 +37,7 @@ export function NoteCard({
   onTogglePin,
   onRemove,
 }: Props) {
+  const { t } = useI18n();
   const meta = SOURCE_META[note.source];
   return (
     <article
@@ -50,17 +52,17 @@ export function NoteCard({
         type="button"
         onClick={onSelect}
         className="focus-ring absolute inset-0 rounded-xl"
-        aria-label={`Abrir nota: ${note.title}`}
+        aria-label={t.notes.open(note.title || t.common.untitled)}
       />
       <header className="relative flex items-start justify-between gap-2">
         <h4 className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900">
-          {note.title || 'Sin título'}
+          {note.title || t.common.untitled}
         </h4>
         <div className="flex shrink-0 items-center">
           <button
             type="button"
             onClick={onTogglePin}
-            aria-label={note.is_pinned ? 'Quitar pin' : 'Fijar nota'}
+            aria-label={note.is_pinned ? t.notes.unpin : t.notes.pin}
             className={cn(
               'focus-ring relative z-10 inline-flex h-7 w-7 items-center justify-center rounded-md transition',
               note.is_pinned
@@ -77,7 +79,7 @@ export function NoteCard({
           <button
             type="button"
             onClick={onRemove}
-            aria-label="Eliminar nota"
+            aria-label={t.notes.remove}
             className="focus-ring relative z-10 inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 opacity-0 hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100"
           >
             <Trash2 className="h-4 w-4" aria-hidden />
@@ -90,7 +92,7 @@ export function NoteCard({
       <footer className="relative mt-1 flex flex-wrap items-center gap-1.5">
         <Badge tone={meta.tone}>
           <meta.Icon className="h-3 w-3" aria-hidden />
-          {meta.label}
+          {t.notes.sources[note.source]}
         </Badge>
         {note.tags.slice(0, 2).map((tag) => (
           <Badge key={tag} tone="neutral">

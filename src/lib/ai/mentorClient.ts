@@ -4,9 +4,12 @@ import { businessProfileRepo } from '@/lib/business/businessProfileRepo';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { nowIso, randomDelay, uid } from '@/lib/utils/time';
 import { getMockMentorAnswer } from './prompts';
+import { getI18n } from '@/i18n';
 
-const MENTOR_UNAVAILABLE =
-  'El mentor no está disponible en este momento. Inténtalo de nuevo en unos minutos.';
+/** Avisos para el alumno, en el idioma de la página. */
+function mentorErrors() {
+  return getI18n().t.mentor.errors;
+}
 
 function shouldCallLiveMentor(): boolean {
   const sb = getSupabase();
@@ -38,9 +41,7 @@ async function postMentorChat(
       }),
     });
   } catch {
-    throw new Error(
-      'No se pudo conectar con el mentor. Revisa tu conexión a internet.',
-    );
+    throw new Error(mentorErrors().connection);
   }
 
   // Vite dev (puerto 5173) no sirve Netlify Functions: el SPA fallback
@@ -52,7 +53,7 @@ async function postMentorChat(
         '(puerto 8888) en vez de `vite dev`; en producción revisa que la ' +
         'función `mentor-chat` esté desplegada.',
     );
-    throw new Error(MENTOR_UNAVAILABLE);
+    throw new Error(mentorErrors().unavailable);
   }
 
   const text = await res.text();
@@ -65,30 +66,27 @@ async function postMentorChat(
         'y SUPABASE_SERVICE_ROLE_KEY en las variables del servidor.',
       text.slice(0, 300),
     );
-    throw new Error(MENTOR_UNAVAILABLE);
+    throw new Error(mentorErrors().unavailable);
   }
 
   if (!res.ok) {
     console.error('[mentor] HTTP', res.status, payload.error);
-    if (res.status === 401) {
-      throw new Error('Tu sesión expiró. Vuelve a iniciar sesión para usar al mentor.');
-    }
+    const errors = mentorErrors();
+    if (res.status === 401) throw new Error(errors.sessionExpired);
     if (res.status === 403) {
       throw new Error(
         payload.error?.toLowerCase().includes('hilo')
-          ? 'Esta conversación ya no está disponible. Recarga la página e inténtalo de nuevo.'
-          : 'No tienes acceso al mentor de este curso.',
+          ? errors.threadGone
+          : errors.noAccess,
       );
     }
-    // 502/504 ya traen un mensaje pensado para el alumno; el resto (500) no.
-    if ((res.status === 502 || res.status === 504) && payload.error) {
-      throw new Error(payload.error);
-    }
-    throw new Error(MENTOR_UNAVAILABLE);
+    if (res.status === 504) throw new Error(errors.tooSlow);
+    if (res.status === 502) throw new Error(errors.couldNotAnswer);
+    throw new Error(errors.unavailable);
   }
   if (!payload.answer || !payload.threadId) {
     console.error('[mentor] Respuesta incompleta', payload);
-    throw new Error(MENTOR_UNAVAILABLE);
+    throw new Error(mentorErrors().unavailable);
   }
 
   return {
@@ -110,7 +108,7 @@ export async function sendMentorMessage(
   if (shouldCallLiveMentor()) {
     const token = request.accessToken?.trim();
     if (!token) {
-      throw new Error('Inicia sesión para usar al mentor.');
+      throw new Error(mentorErrors().signInRequired);
     }
     return postMentorChat(request, token);
   }
@@ -123,6 +121,7 @@ export async function sendMentorMessage(
     userMessage: request.userMessage,
     selectedText: request.selectedText,
     businessName: profile.business_name,
+    language: request.courseLanguage ?? 'es',
   });
 
   return {

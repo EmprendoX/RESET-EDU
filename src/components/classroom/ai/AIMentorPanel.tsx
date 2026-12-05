@@ -13,6 +13,7 @@ import { AIChatWindow } from './AIChatWindow';
 import { AIContextChips } from './AIContextChips';
 import { AIInputBox } from './AIInputBox';
 import { AIQuickActions } from './AIQuickActions';
+import { useI18n } from '@/i18n';
 
 interface Props {
   courseId: string | undefined;
@@ -22,6 +23,8 @@ interface Props {
 }
 
 export function AIMentorPanel({ courseId, lessonId, course, lesson }: Props) {
+  const { t } = useI18n();
+  const courseLanguage = course?.language ?? 'es';
   const fileContext = lesson
     ? {
         fileName:
@@ -44,7 +47,7 @@ export function AIMentorPanel({ courseId, lessonId, course, lesson }: Props) {
     sendMessage,
     sendError,
     resetSendError,
-  } = useAIMentor({ courseId, lessonId, fileContext });
+  } = useAIMentor({ courseId, lessonId, fileContext, courseLanguage });
 
   const { profile: businessProfile } = useBusinessProfile();
   const { createNote } = useNotes({ courseId, lessonId });
@@ -106,8 +109,8 @@ export function AIMentorPanel({ courseId, lessonId, course, lesson }: Props) {
   if (isError) {
     return (
       <ErrorState
-        title="No pudimos conectar con el mentor"
-        description="Vuelve a intentar en unos segundos. Tus mensajes anteriores no se pierden."
+        title={t.mentor.errorTitle}
+        description={t.mentor.errorDescription}
       />
     );
   }
@@ -133,6 +136,7 @@ export function AIMentorPanel({ courseId, lessonId, course, lesson }: Props) {
         courseId={courseId}
         lessonId={lessonId}
         onSaveAsNote={handleSaveAsNote}
+        contentLanguage={courseLanguage}
       />
 
       {sendError ? (
@@ -147,7 +151,7 @@ export function AIMentorPanel({ courseId, lessonId, course, lesson }: Props) {
               onClick={resetSendError}
               className="shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium text-rose-700 hover:bg-rose-100"
             >
-              Cerrar
+              {t.common.close}
             </button>
           </div>
         </div>

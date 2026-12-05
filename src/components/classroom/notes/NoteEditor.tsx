@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useAutosave } from '@/hooks/useAutosave';
 import { cn } from '@/lib/utils/cn';
+import { useI18n } from '@/i18n';
 
 interface Props {
   note: Note;
@@ -27,6 +28,7 @@ export function NoteEditor({
   onRemove,
   onClose,
 }: Props) {
+  const { t } = useI18n();
   // El editor se monta una vez por nota (`key={note.id}` en NotesPanel), así
   // que el estado local es la fuente de verdad mientras se edita. No
   // re-sincronizamos con cada refetch: cada respuesta trae un array `tags`
@@ -80,7 +82,7 @@ export function NoteEditor({
             size="icon"
             variant="ghost"
             onClick={onTogglePin}
-            aria-label={note.is_pinned ? 'Quitar pin' : 'Fijar nota'}
+            aria-label={note.is_pinned ? t.notes.unpin : t.notes.pin}
           >
             <Pin
               className={cn(
@@ -94,7 +96,7 @@ export function NoteEditor({
             size="icon"
             variant="ghost"
             onClick={onRemove}
-            aria-label="Eliminar nota"
+            aria-label={t.notes.remove}
           >
             <Trash2 className="h-4 w-4 text-rose-500" aria-hidden />
           </Button>
@@ -102,7 +104,7 @@ export function NoteEditor({
             size="icon"
             variant="ghost"
             onClick={onClose}
-            aria-label="Cerrar editor"
+            aria-label={t.notes.closeEditor}
           >
             <X className="h-4 w-4" aria-hidden />
           </Button>
@@ -114,16 +116,16 @@ export function NoteEditor({
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Título de la nota"
-          aria-label="Título"
+          placeholder={t.notes.titlePlaceholder}
+          aria-label={t.notes.titleAria}
           className="focus-ring rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-base font-semibold text-slate-900 placeholder:text-slate-400 hover:bg-slate-50 focus:border-slate-200 focus:bg-white"
         />
 
         <textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          placeholder="Escribe tu nota… Puedes pegar texto seleccionado del PDF, lección o IA."
-          aria-label="Contenido"
+          placeholder={t.notes.contentPlaceholder}
+          aria-label={t.notes.contentAria}
           className="focus-ring scrollbar-thin min-h-[180px] flex-1 resize-none rounded-lg border border-slate-200 bg-white p-3 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400"
         />
 
@@ -134,7 +136,7 @@ export function NoteEditor({
               <button
                 type="button"
                 onClick={() => removeTag(tag)}
-                aria-label={`Quitar tag ${tag}`}
+                aria-label={t.notes.removeTag(tag)}
                 className="focus-ring -mr-0.5 ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full hover:bg-slate-200"
               >
                 <X className="h-3 w-3" aria-hidden />
@@ -153,8 +155,8 @@ export function NoteEditor({
                   addTag();
                 }
               }}
-              placeholder="Agregar tag"
-              aria-label="Agregar tag"
+              placeholder={t.notes.addTag}
+              aria-label={t.notes.addTag}
               className="w-24 bg-transparent text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none"
             />
           </div>
@@ -165,39 +167,39 @@ export function NoteEditor({
 }
 
 function SaveStatus({ status }: { status: ReturnType<typeof useAutosave>['status'] }) {
+  const { t } = useI18n();
   switch (status) {
     case 'saving':
       return (
         <span className="inline-flex items-center gap-1 text-slate-500">
           <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
-          Guardando…
+          {t.notes.saveStatus.saving}
         </span>
       );
     case 'pending':
       return (
         <span className="inline-flex items-center gap-1 text-slate-500">
           <Save className="h-3 w-3" aria-hidden />
-          Cambios sin guardar
+          {t.notes.saveStatus.pending}
         </span>
       );
     case 'saved':
       return (
         <span className="inline-flex items-center gap-1 text-emerald-600">
           <Check className="h-3 w-3" aria-hidden />
-          Guardado
+          {t.notes.saveStatus.saved}
         </span>
       );
     case 'error':
-      return <span className="text-rose-500">Error al guardar</span>;
+      return <span className="text-rose-500">{t.notes.saveStatus.error}</span>;
     default:
-      return <span className="text-slate-400">Listo</span>;
+      return <span className="text-slate-400">{t.notes.saveStatus.idle}</span>;
   }
 }
 
 function SourceBadge({ source }: { source: NoteSource }) {
+  const { t } = useI18n();
   const tone =
     source === 'ai' ? 'ai' : source === 'selection' ? 'brand' : 'note';
-  const label =
-    source === 'ai' ? 'IA' : source === 'selection' ? 'Selección' : 'Manual';
-  return <Badge tone={tone}>{label}</Badge>;
+  return <Badge tone={tone}>{t.notes.sources[source]}</Badge>;
 }

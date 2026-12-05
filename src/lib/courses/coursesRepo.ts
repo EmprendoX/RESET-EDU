@@ -20,6 +20,7 @@ import {
   fetchFirstLessonIdFromSupabase,
   fetchLessonByIdFromSupabase,
   listPublishedCatalogFromSupabase,
+  parseCourseLanguage,
   resolveAulaGateFromSupabase,
 } from '@/lib/courses/coursesSupabaseRead';
 
@@ -45,7 +46,7 @@ export const coursesRepo = {
       const { data, error } = await sb
         .from('courses')
         .select(
-          'id, slug, title, short_description, cover_image_url, lesson_count, category, level, is_free, is_featured, published_at',
+          'id, slug, title, short_description, cover_image_url, lesson_count, category, level, language, is_free, is_featured, published_at',
         )
         .eq('status', 'published')
         .order('title');
@@ -59,6 +60,7 @@ export const coursesRepo = {
         lessonCount: Number(row.lesson_count ?? 0),
         category: (row.category as string) ?? undefined,
         level: (row.level as PublishedCourseSummary['level']) ?? undefined,
+        language: parseCourseLanguage(row.language),
         is_free: row.is_free as boolean | undefined,
         is_featured: row.is_featured as boolean | undefined,
         published_at: (row.published_at as string) ?? undefined,
@@ -77,6 +79,7 @@ export const coursesRepo = {
         lessonCount: s.lessons.length,
         category: s.course.category,
         level: s.course.level,
+        language: s.course.language,
         is_free: s.course.is_free,
         is_featured: s.course.is_featured,
         published_at: s.course.published_at,
@@ -116,6 +119,12 @@ export const coursesRepo = {
           short_description: s.course.short_description,
           cover_image_url: s.course.cover_image_url,
           lessonCount: s.lessons.length,
+          category: s.course.category,
+          level: s.course.level,
+          language: s.course.language,
+          is_free: s.course.is_free,
+          is_featured: s.course.is_featured,
+          published_at: s.course.published_at,
         };
         const hasAccess =
           isElevated || studentHasAccessToCourse(args.userId, s.course);

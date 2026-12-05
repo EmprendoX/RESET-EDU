@@ -1,5 +1,6 @@
 import { Lock } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
+import { useI18n } from '@/i18n';
 
 interface Props {
   title?: string;
@@ -9,11 +10,14 @@ interface Props {
 }
 
 export function UnauthorizedState({
-  title = 'No tienes acceso',
-  description = 'Inicia sesión o solicita acceso para continuar.',
+  title,
+  description,
   action,
   className,
 }: Props) {
+  const { t } = useI18n();
+  title ??= t.common.noAccessTitle;
+  description ??= t.common.noAccessDescription;
   return (
     <div
       role="alert"

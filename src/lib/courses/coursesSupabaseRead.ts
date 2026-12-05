@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type {
   Course,
+  CourseLanguage,
   CourseLevel,
   CourseModule,
   CourseSection,
@@ -38,6 +39,11 @@ function parseLessonStatus(v: unknown): LessonStatus {
   return 'draft';
 }
 
+/** Cursos sin idioma (anteriores a la migración 015) cuentan como español. */
+export function parseCourseLanguage(v: unknown): CourseLanguage {
+  return v === 'en' ? 'en' : 'es';
+}
+
 function parseFileType(v: unknown): FileType {
   if (
     v === 'pdf' ||
@@ -64,6 +70,7 @@ export function mapCourseRow(r: Record<string, unknown>): Course {
     cover_image_url: String(r.cover_image_url ?? ''),
     category: String(r.category ?? ''),
     level: parseCourseLevel(r.level),
+    language: parseCourseLanguage(r.language),
     structure_type: parseStructureType(r.structure_type),
     status: parseCourseStatus(r.status),
     is_featured: Boolean(r.is_featured),
@@ -161,6 +168,7 @@ function mapPublishedSummaryFromCourseRow(
       r.level != null && r.level !== ''
         ? parseCourseLevel(r.level)
         : undefined,
+    language: parseCourseLanguage(r.language),
     is_free: r.is_free != null ? Boolean(r.is_free) : undefined,
     is_featured:
       r.is_featured != null ? Boolean(r.is_featured) : undefined,
@@ -211,7 +219,7 @@ export async function listPublishedCatalogFromSupabase(
   const { data: coursesRows, error } = await sb
     .from('courses')
     .select(
-      'id, slug, title, short_description, cover_image_url, lesson_count, category, level, is_free, is_featured, published_at',
+      'id, slug, title, short_description, cover_image_url, lesson_count, category, level, language, is_free, is_featured, published_at',
     )
     .eq('status', 'published')
     .order('title');

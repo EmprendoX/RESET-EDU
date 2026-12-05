@@ -3,6 +3,8 @@ import type { Lesson } from './lesson';
 export type StructureType = 'linear' | 'modular';
 export type CourseStatus = 'draft' | 'published' | 'archived';
 export type CourseLevel = 'beginner' | 'intermediate' | 'advanced';
+/** Idioma en el que está hecho el curso (la academia se ve en ambos). */
+export type CourseLanguage = 'es' | 'en';
 
 export interface Course {
   id: string;
@@ -13,6 +15,7 @@ export interface Course {
   cover_image_url: string;
   category: string;
   level: CourseLevel;
+  language: CourseLanguage;
   structure_type: StructureType;
   status: CourseStatus;
   is_featured: boolean;
@@ -60,6 +63,7 @@ export interface PublishedCourseSummary {
   /** Opcionales: presentes cuando se cargan desde Supabase o store con datos completos. */
   category?: string;
   level?: CourseLevel;
+  language?: CourseLanguage;
   is_free?: boolean;
   is_featured?: boolean;
   published_at?: string;

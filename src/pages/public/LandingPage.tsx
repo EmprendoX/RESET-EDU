@@ -11,7 +11,11 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { EmptyState } from '@/components/common/EmptyState';
 import { cn } from '@/lib/utils/cn';
 import type { PublishedCourseSummary } from '@/types/course';
-import { brand } from '@/config/brand';
+import { brand, getBrandTexts } from '@/config/brand';
+import { useI18n } from '@/i18n';
+import { LanguageSwitch } from '@/components/common/LanguageSwitch';
+import { CourseLanguageBadge } from '@/components/public/CourseLanguageBadge';
+import { sortByLanguageFirst } from '@/lib/courses/sortByLanguage';
 
 /**
  * FR-001 — Homepage. Hero + cursos destacados + CTAs.
@@ -22,6 +26,8 @@ export function LandingPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, isAuthenticated, authReady } = useAuth();
+  const { t, lang } = useI18n();
+  const texts = getBrandTexts(lang);
   const [signingOut, setSigningOut] = useState(false);
 
   const signedOutBanner = searchParams.get('signedOut') === '1';
@@ -52,27 +58,34 @@ export function LandingPage() {
     }
   }
 
+  // Primero los destacados en el idioma de la página.
+  const featured = sortByLanguageFirst(featuredQuery.data ?? [], lang);
+
   return (
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-12 px-6 py-12">
+      <div className="-mb-8 flex justify-end">
+        <LanguageSwitch />
+      </div>
+
       {signedOutBanner ? (
         <div
           className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
           role="status"
         >
-          Sesión cerrada.
+          {t.common.signedOut}
         </div>
       ) : null}
 
       <section className="flex flex-col items-center gap-6 pt-8 text-center">
         <img src={brand.logoUrl} alt={brand.name} className="h-20 w-auto" />
         <h1 className="text-balance text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">
-          {brand.heroTitle}
+          {texts.heroTitle}
         </h1>
         <p className="text-balance max-w-prose text-lg font-medium text-slate-800 md:text-xl">
-          {brand.heroSubtitle}
+          {texts.heroSubtitle}
         </p>
         <p className="text-balance max-w-prose text-base text-slate-600 md:text-lg">
-          {brand.heroBody}
+          {texts.heroBody}
         </p>
 
         {supabaseMode && authReady ? (
@@ -80,20 +93,20 @@ export function LandingPage() {
             {isAuthenticated ? (
               <>
                 <p className="text-sm text-slate-600">
-                  Conectado como{' '}
+                  {t.landing.signedInAs}{' '}
                   <span className="font-medium text-slate-900">
-                    {user.full_name || user.email || 'usuario'}
+                    {user.full_name || user.email || t.landing.userFallback}
                   </span>
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                   <Link to="/cursos">
                     <Button size="md" variant="outline">
-                      Catálogo
+                      {t.landing.catalog}
                     </Button>
                   </Link>
                   <Link to="/dashboard">
                     <Button size="md" variant="primary">
-                      Dashboard
+                      {t.landing.myClassroom}
                     </Button>
                   </Link>
                   <Button
@@ -103,7 +116,7 @@ export function LandingPage() {
                     loading={signingOut}
                     onClick={() => void handleSignOut()}
                   >
-                    Cerrar sesión
+                    {t.landing.signOut}
                   </Button>
                 </div>
               </>
@@ -111,17 +124,17 @@ export function LandingPage() {
               <div className="flex flex-wrap justify-center gap-2">
                 <Link to="/cursos">
                   <Button size="lg" variant="outline">
-                    Ver cursos
+                    {t.landing.seeCourses}
                   </Button>
                 </Link>
                 <Link to="/login">
                   <Button size="lg" variant="primary">
-                    Entrar
+                    {t.landing.signIn}
                   </Button>
                 </Link>
                 <Link to="/login?registro=1">
                   <Button size="lg" variant="outline">
-                    Crear cuenta
+                    {t.landing.createAccount}
                   </Button>
                 </Link>
               </div>
@@ -134,17 +147,17 @@ export function LandingPage() {
         <div className="flex items-end justify-between gap-2">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-              Cursos destacados
+              {t.landing.featuredTitle}
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Selección curada para empezar hoy mismo.
+              {t.landing.featuredSubtitle}
             </p>
           </div>
           <Link
             to="/cursos"
             className="text-sm font-medium text-brand-600 hover:text-brand-700"
           >
-            Ver todos →
+            {t.landing.seeAll}
           </Link>
         </div>
 
@@ -152,25 +165,25 @@ export function LandingPage() {
           <LoadingSkeleton variant="card" rows={3} />
         ) : featuredQuery.isError ? (
           <ErrorState
-            title="No pudimos cargar los cursos destacados"
+            title={t.landing.featuredError}
             onRetry={() => void featuredQuery.refetch()}
           />
-        ) : (featuredQuery.data ?? []).length === 0 ? (
+        ) : featured.length === 0 ? (
           <EmptyState
-            title="Aún no hay cursos destacados"
-            description="Pronto destacaremos algunos cursos. Mientras tanto, explora el catálogo completo."
+            title={t.landing.featuredEmptyTitle}
+            description={t.landing.featuredEmptyDescription}
             action={
               <Link
                 to="/cursos"
                 className="focus-ring inline-flex h-9 items-center rounded-lg bg-brand-600 px-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700"
               >
-                Ir al catálogo
+                {t.landing.goToCatalog}
               </Link>
             }
           />
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {(featuredQuery.data ?? []).map((c) => (
+            {featured.map((c) => (
               <FeaturedCourseCard key={c.id} row={c} />
             ))}
           </ul>
@@ -178,34 +191,19 @@ export function LandingPage() {
       </section>
 
       <section className="grid gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:grid-cols-3">
-        <div>
-          <h3 className="font-semibold text-slate-900">Cursos prácticos</h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Video, PDF, presentaciones y texto, organizados por capítulos para
-            que avances a tu ritmo.
-          </p>
-        </div>
-        <div>
-          <h3 className="font-semibold text-slate-900">Mentor IA</h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Pregunta tus dudas sobre la lección que estás viendo y recibe
-            respuesta al momento.
-          </p>
-        </div>
-        <div>
-          <h3 className="font-semibold text-slate-900">Exámenes y progreso</h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Comprueba lo aprendido con exámenes, toma apuntes y ve cuánto te
-            falta para terminar.
-          </p>
-        </div>
+        {t.landing.features.map((f) => (
+          <div key={f.title}>
+            <h3 className="font-semibold text-slate-900">{f.title}</h3>
+            <p className="mt-1 text-sm text-slate-600">{f.body}</p>
+          </div>
+        ))}
       </section>
 
       {user.role === 'course_admin' || user.role === 'superadmin' ? (
         <p className="pb-12 text-center text-xs text-slate-400">
-          ¿Construyendo contenido?{' '}
+          {t.landing.buildingContent}{' '}
           <Link to="/admin" className="text-brand-600 hover:text-brand-700">
-            Panel admin
+            {t.landing.adminPanel}
           </Link>
         </p>
       ) : (
@@ -216,6 +214,7 @@ export function LandingPage() {
 }
 
 function FeaturedCourseCard({ row }: { row: PublishedCourseSummary }) {
+  const { t } = useI18n();
   return (
     <li className="surface-panel relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-brand-200 hover:shadow-md">
       <Link to={`/cursos/${row.slug}`} className="focus-ring flex flex-1 flex-col">
@@ -233,9 +232,13 @@ function FeaturedCourseCard({ row }: { row: PublishedCourseSummary }) {
           {!row.cover_image_url ? (
             <Sparkles className="h-9 w-9 text-slate-300" aria-hidden />
           ) : null}
+          <CourseLanguageBadge
+            language={row.language}
+            className="absolute left-2 top-2"
+          />
           {row.is_free === false ? (
             <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-slate-900/85 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-              <Lock className="h-3 w-3" /> Premium
+              <Lock className="h-3 w-3" /> {t.common.premium}
             </span>
           ) : null}
         </div>
@@ -249,9 +252,9 @@ function FeaturedCourseCard({ row }: { row: PublishedCourseSummary }) {
             </p>
           ) : null}
           <div className="mt-auto flex items-center justify-between text-xs text-slate-500">
-            <span>{row.lessonCount} lecciones</span>
+            <span>{t.common.lessons(row.lessonCount)}</span>
             <span className="inline-flex items-center gap-1 font-medium text-brand-600">
-              Ver curso <ArrowRight className="h-3 w-3" aria-hidden />
+              {t.landing.viewCourse} <ArrowRight className="h-3 w-3" aria-hidden />
             </span>
           </div>
         </div>

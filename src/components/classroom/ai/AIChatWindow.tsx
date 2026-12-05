@@ -6,6 +6,8 @@ import { AIMessageBubble } from './AIMessageBubble';
 import { AITypingIndicator } from './AITypingIndicator';
 import { EmptyState } from '@/components/common/EmptyState';
 import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
+import type { CourseLanguage } from '@/types/course';
+import { useI18n } from '@/i18n';
 
 interface Props {
   messages: AIMessage[];
@@ -15,6 +17,8 @@ interface Props {
   lessonId?: string;
   onSaveAsNote: (input: CreateNoteInput) => Promise<unknown>;
   onRegenerate?: (message: AIMessage) => void;
+  /** Idioma en que contesta el mentor (el del curso): para leerlo en voz alta. */
+  contentLanguage?: CourseLanguage;
 }
 
 export function AIChatWindow({
@@ -25,7 +29,9 @@ export function AIChatWindow({
   lessonId,
   onSaveAsNote,
   onRegenerate,
+  contentLanguage,
 }: Props) {
+  const { t } = useI18n();
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -45,8 +51,8 @@ export function AIChatWindow({
         <div className="flex h-full items-center justify-center p-4">
           <EmptyState
             icon={Sparkles}
-            title="Empieza a conversar con tu mentor"
-            description="Usa los botones rápidos arriba o escribe tu pregunta."
+            title={t.mentor.emptyTitle}
+            description={t.mentor.emptyDescription}
             compact
           />
         </div>
@@ -58,6 +64,7 @@ export function AIChatWindow({
             courseId={courseId}
             lessonId={lessonId}
             onSaveAsNote={onSaveAsNote}
+            contentLanguage={contentLanguage}
             onRegenerate={onRegenerate ? () => onRegenerate(m) : undefined}
           />
         ))

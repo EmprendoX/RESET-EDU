@@ -13,7 +13,7 @@ Supabase **nuevo y exclusivo** para la academia: no compartas la base con otras 
 
 ## 2. Instalar la base de datos
 
-Las migraciones están en `supabase/migrations/` (001 → 014) y se aplican **en
+Las migraciones están en `supabase/migrations/` (001 → 015) y se aplican **en
 orden**. Opciones:
 
 - **Script (recomendado):** copia la URI de Postgres (Project Settings →
@@ -39,8 +39,10 @@ matrículas, progreso, notas, mentor IA y exámenes; buckets de Storage
 - **Redirect URLs:** `https://tu-dominio.com/**` (incluye `/reset-password`).
   Para pruebas locales agrega también `http://localhost:5173/**`.
 - **Settings:** activa *Leaked password protection*.
-- **Email templates:** traduce al español los correos de confirmación y de
-  recuperar contraseña.
+- **Email templates:** pega los correos de confirmación y de recuperar
+  contraseña en español e inglés de [CORREOS.md](CORREOS.md).
+- **SMTP:** con alumnos reales, configura un proveedor de correo (el de
+  Supabase solo sirve para pruebas).
 
 ## 4. Primer administrador
 
@@ -66,6 +68,7 @@ Desde ahí, los demás roles se cambian en **Admin → Usuarios**.
 | `VITE_ACADEMY_COLOR` | Color principal en hex, p. ej. `#0f766e` |
 | `VITE_ACADEMY_DESCRIPTION` | Descripción corta para buscadores |
 | `VITE_ACADEMY_HERO_TITLE` / `_SUBTITLE` / `_BODY` | Textos de la portada |
+| `VITE_ACADEMY_DESCRIPTION_EN`, `VITE_ACADEMY_HERO_TITLE_EN` / `_SUBTITLE_EN` / `_BODY_EN` | Los mismos textos en inglés (la academia se ve en español o inglés con el botón ES/EN; si faltan, en inglés se usa el texto en español) |
 | `VITE_ACADEMY_CONTACT_URL` | Botón «Solicitar acceso» en cursos de pago: `https://wa.me/52…`, `mailto:` o una página |
 | `VITE_ACADEMY_CURRENCY` | Moneda de los precios (`MXN` por defecto) |
 | `VITE_USE_MENTOR_API` | `true` para el mentor IA |
@@ -86,5 +89,5 @@ Después de cambiar variables, vuelve a desplegar el sitio.
 ## Reglas para cambios futuros de la base
 
 - No edites una migración que ya se aplicó en producción: crea una nueva con el
-  siguiente número (`015_…sql`).
+  siguiente número (`016_…sql`).
 - Antes de aplicar en producción, prueba la instalación completa desde cero.

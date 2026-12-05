@@ -99,6 +99,7 @@ export const adminCoursesRepo = {
         cover_image_url: '',
         category: 'General',
         level: 'beginner',
+        language: 'es',
         structure_type: 'linear',
         status: 'draft',
         is_featured: false,
@@ -185,6 +186,7 @@ export const adminCoursesRepo = {
           description: values.description,
           category: values.category.trim(),
           level: values.level,
+          language: values.language,
           cover_image_url: values.cover_image_url.trim(),
           structure_type: values.structure_type,
           // `status` solo cambia con publishCourse / setCourseStatus.

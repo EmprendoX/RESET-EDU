@@ -24,28 +24,24 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { LoadingSkeleton } from '@/components/common/LoadingSkeleton';
 import { PublicSiteHeader } from '@/components/public/PublicSiteHeader';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
-import type { CourseLevel, CourseStructure } from '@/types/course';
+import type { CourseStructure } from '@/types/course';
 import type { FileType, Lesson } from '@/types/lesson';
+import { useI18n } from '@/i18n';
 
-const LEVEL_LABELS: Record<CourseLevel, string> = {
-  beginner: 'Principiante',
-  intermediate: 'Intermedio',
-  advanced: 'Avanzado',
-};
-
-const TYPE_META: Record<FileType, { label: string; icon: LucideIcon }> = {
-  pdf: { label: 'PDF', icon: FileText },
-  video: { label: 'Video', icon: Film },
-  pptx: { label: 'Presentación', icon: FileText },
-  text: { label: 'Lectura', icon: FileText },
-  mixed: { label: 'Lección', icon: FileStack },
-  unsupported: { label: 'Recurso', icon: FileText },
-  quiz: { label: 'Examen', icon: ListChecks },
+const TYPE_ICONS: Record<FileType, LucideIcon> = {
+  pdf: FileText,
+  video: Film,
+  pptx: FileText,
+  text: FileText,
+  mixed: FileStack,
+  unsupported: FileText,
+  quiz: ListChecks,
 };
 
 export function CourseDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { user, isAuthenticated, authReady } = useAuth();
+  const { t } = useI18n();
 
   const structureQuery = useQuery({
     queryKey: queryKeys.course.structureBySlug(slug ?? ''),
@@ -85,7 +81,7 @@ export function CourseDetailPage() {
       <>
         <PublicSiteHeader />
         <div className="mx-auto max-w-3xl px-4 py-10">
-          <ErrorState title="Curso no especificado" />
+          <ErrorState title={t.courseDetail.notSpecified} />
         </div>
       </>
     );
@@ -95,7 +91,7 @@ export function CourseDetailPage() {
     return (
       <>
         <PublicSiteHeader />
-        <FullScreenSpinner label="Cargando…" />
+        <FullScreenSpinner />
       </>
     );
   }
@@ -117,8 +113,8 @@ export function CourseDetailPage() {
         <PublicSiteHeader />
         <div className="mx-auto max-w-3xl px-4 py-10">
           <ErrorState
-            title="Curso no encontrado"
-            description="No existe o no está publicado."
+            title={t.courseDetail.notFoundTitle}
+            description={t.courseDetail.notFoundDescription}
           />
         </div>
       </>
@@ -158,11 +154,11 @@ export function CourseDetailPage() {
       <main className="mx-auto max-w-3xl space-y-8 px-4 py-8">
         <nav className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
           <Link to="/" className="hover:text-slate-800">
-            Inicio
+            {t.common.home}
           </Link>
           <span className="text-slate-400">/</span>
           <Link to="/cursos" className="hover:text-slate-800">
-            Cursos
+            {t.common.courses}
           </Link>
           <span className="text-slate-400">/</span>
           <span className="truncate text-slate-800">{course.title}</span>
@@ -174,7 +170,7 @@ export function CourseDetailPage() {
               className="h-48 bg-slate-100 bg-cover bg-center md:h-56"
               style={{ backgroundImage: `url(${course.cover_image_url})` }}
               role="img"
-              aria-label={`Portada de ${course.title}`}
+              aria-label={t.courseDetail.coverAlt(course.title)}
             />
           ) : (
             <div className="h-24 bg-gradient-to-r from-brand-600 to-brand-400" />
@@ -187,15 +183,18 @@ export function CourseDetailPage() {
                 </span>
               ) : null}
               <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                {LEVEL_LABELS[course.level] ?? course.level}
+                {t.levels[course.level] ?? course.level}
+              </span>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                {t.language.courseIn[course.language]}
               </span>
               {isFree ? (
                 <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200/80">
-                  Gratis
+                  {t.common.free}
                 </span>
               ) : (
                 <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900 ring-1 ring-amber-200/80">
-                  {course.price != null ? formatPrice(course.price) : 'De pago'}
+                  {course.price != null ? formatPrice(course.price) : t.common.paid}
                 </span>
               )}
             </div>
@@ -210,11 +209,9 @@ export function CourseDetailPage() {
             ) : null}
 
             <p className="text-sm text-slate-500">
-              {lessons.length} {lessons.length === 1 ? 'lección' : 'lecciones'}
+              {t.common.lessons(lessons.length)}
               {totalMinutes > 0 ? ` · ${formatMinutes(totalMinutes)}` : ''}
-              {quizCount > 0
-                ? ` · ${quizCount} ${quizCount === 1 ? 'examen' : 'exámenes'}`
-                : ''}
+              {quizCount > 0 ? ` · ${t.common.quizzes(quizCount)}` : ''}
             </p>
 
             <div className="pt-1">
@@ -223,17 +220,19 @@ export function CourseDetailPage() {
                   <div className="flex flex-wrap gap-2">
                     <Link to={signupHref}>
                       <Button variant="primary">
-                        Crear cuenta gratis y empezar
+                        {t.courseDetail.signupAndStart}
                       </Button>
                     </Link>
                     <Link to={loginHref}>
-                      <Button variant="outline">Ya tengo cuenta</Button>
+                      <Button variant="outline">
+                        {t.courseDetail.haveAccount}
+                      </Button>
                     </Link>
                   </div>
                 ) : (
                   <Link to={`/aprender/${slug}`}>
                     <Button variant="primary">
-                      Ir al aula
+                      {t.courseDetail.goToClassroom}
                       <ArrowRight className="ml-1 h-4 w-4" aria-hidden />
                     </Button>
                   </Link>
@@ -243,17 +242,19 @@ export function CourseDetailPage() {
                   <p className="flex gap-2 text-sm text-slate-700">
                     <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden />
                     <span>
-                      Este curso requiere acceso.{' '}
+                      {t.courseDetail.requiresAccess}{' '}
                       {requestUrl
-                        ? 'Solicítalo y te damos de alta.'
-                        : 'Pídelo al equipo de la academia.'}{' '}
-                      Si ya lo tienes, inicia sesión con la misma cuenta.
+                        ? t.courseDetail.requestIt
+                        : t.courseDetail.askTeam}{' '}
+                      {t.courseDetail.alreadyHaveIt}
                     </span>
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {requestUrl ? (
                       <a href={requestUrl} target="_blank" rel="noreferrer">
-                        <Button variant="primary">Solicitar acceso</Button>
+                        <Button variant="primary">
+                          {t.courseDetail.requestAccess}
+                        </Button>
                       </a>
                     ) : null}
                     {previewHref ? (
@@ -265,13 +266,15 @@ export function CourseDetailPage() {
                         }
                       >
                         <Button variant="outline" leftIcon={<PlayCircle className="h-4 w-4" />}>
-                          Ver lección de muestra gratis
+                          {t.courseDetail.seeFreePreview}
                         </Button>
                       </Link>
                     ) : null}
                     {!isAuthenticated && supabaseMode ? (
                       <Link to={loginHref}>
-                        <Button variant="ghost">Iniciar sesión</Button>
+                        <Button variant="ghost">
+                          {t.courseDetail.signIn}
+                        </Button>
                       </Link>
                     ) : null}
                   </div>
@@ -284,7 +287,7 @@ export function CourseDetailPage() {
         {course.description && course.description !== course.short_description ? (
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-semibold text-slate-900">
-              Acerca del curso
+              {t.courseDetail.about}
             </h2>
             <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700">
               {course.description}
@@ -293,10 +296,12 @@ export function CourseDetailPage() {
         ) : null}
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900">Temario</h2>
+          <h2 className="text-lg font-semibold text-slate-900">
+            {t.courseDetail.syllabus}
+          </h2>
           {lessons.length === 0 ? (
             <p className="mt-3 text-sm text-slate-500">
-              El temario se publicará pronto.
+              {t.courseDetail.syllabusSoon}
             </p>
           ) : (
             <OutlineList
@@ -323,6 +328,7 @@ function OutlineList({
   hasAccess: boolean;
   lessonHref: (l: Lesson) => string | null;
 }) {
+  const { t } = useI18n();
   const numbered = lessons.map((l, i) => ({ lesson: l, n: i + 1 }));
   const modular =
     structure.course.structure_type === 'modular' && structure.modules.length > 0;
@@ -356,7 +362,11 @@ function OutlineList({
     (x) => !x.lesson.module_id || !known.has(x.lesson.module_id),
   );
   if (loose.length > 0) {
-    groups.push({ id: '__loose', title: 'Otras lecciones', items: loose });
+    groups.push({
+      id: '__loose',
+      title: t.courseDetail.otherLessons,
+      items: loose,
+    });
   }
 
   return (
@@ -392,8 +402,11 @@ function OutlineRow({
   hasAccess: boolean;
   href: string | null;
 }) {
-  const meta = TYPE_META[lesson.file_type] ?? TYPE_META.text;
-  const Icon = meta.icon;
+  const { t } = useI18n();
+  const Icon = TYPE_ICONS[lesson.file_type] ?? TYPE_ICONS.text;
+  const typeLabel =
+    t.courseDetail.lessonTypes[lesson.file_type] ??
+    t.courseDetail.lessonTypes.text;
   const content = (
     <>
       <span className="flex min-w-0 items-start gap-2 text-slate-800">
@@ -405,18 +418,18 @@ function OutlineRow({
       <span className="flex shrink-0 items-center gap-2 text-xs text-slate-500">
         {lesson.is_preview && !hasAccess ? (
           <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-800 ring-1 ring-emerald-200">
-            Muestra gratis
+            {t.courseDetail.freePreview}
           </span>
         ) : null}
         <span className="hidden items-center gap-1 sm:inline-flex">
           <Icon className="h-3.5 w-3.5" aria-hidden />
-          {meta.label}
+          {typeLabel}
         </span>
         {lesson.duration_minutes > 0 ? (
           <span className="tabular-nums">{formatMinutes(lesson.duration_minutes)}</span>
         ) : null}
         {!hasAccess && !lesson.is_preview ? (
-          <Lock className="h-3.5 w-3.5 text-slate-400" aria-label="Requiere acceso" />
+          <Lock className="h-3.5 w-3.5 text-slate-400" aria-label={t.courseDetail.requiresAccessAria} />
         ) : null}
       </span>
     </>

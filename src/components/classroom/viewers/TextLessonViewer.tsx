@@ -1,5 +1,6 @@
 import type { Lesson } from '@/types/lesson';
 import { cn } from '@/lib/utils/cn';
+import { useI18n } from '@/i18n';
 
 interface Props {
   lesson: Lesson;
@@ -7,6 +8,7 @@ interface Props {
 }
 
 export function TextLessonViewer({ lesson, embedded }: Props) {
+  const { t } = useI18n();
   if (embedded) {
     // Dentro de una lección con varias partes: solo el texto, a su alto
     // completo (el título ya va arriba de la página).
@@ -23,7 +25,7 @@ export function TextLessonViewer({ lesson, embedded }: Props) {
       <div className="scrollbar-thin mx-auto flex h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto px-4 py-6 md:px-8 md:py-10">
         <div className="flex flex-col gap-1">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-            Lección · Texto
+            {t.viewers.textEyebrow}
           </p>
           <h2 className="text-balance text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
             {lesson.title}

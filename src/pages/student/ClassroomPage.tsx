@@ -45,14 +45,16 @@ import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { getOrderedLessons } from '@/lib/courses/orderLessons';
 import { buildAccessRequestUrl } from '@/config/brand';
 import type { CourseStructure } from '@/types/course';
+import { useI18n } from '@/i18n';
 
 export function ClassroomPage() {
   const { courseSlug, lessonId } = useParams();
   const location = useLocation();
   const { user, isAuthenticated, authReady } = useAuth();
+  const { t } = useI18n();
 
   if (!authReady) {
-    return <FullScreenSpinner label="Cargando sesión…" />;
+    return <FullScreenSpinner label={t.common.loadingSession} />;
   }
   if (!isAuthenticated) {
     if (isSupabaseConfigured()) {
@@ -87,6 +89,7 @@ function ClassroomPageAuthed({
   lessonId: string | undefined;
   user: AppUser;
 }) {
+  const { t } = useI18n();
   const gateQuery = useQuery({
     queryKey: ['aula-gate', user.id, user.role, courseSlug],
     queryFn: () =>
@@ -104,7 +107,7 @@ function ClassroomPageAuthed({
   );
 
   if (gateQuery.isLoading) {
-    return <FullScreenSpinner label="Cargando aula…" />;
+    return <FullScreenSpinner label={t.classroom.loading} />;
   }
 
   if (gateQuery.isError) {
@@ -129,7 +132,7 @@ function ClassroomPageAuthed({
 
   if (!lessonId && previewOnly) {
     if (structureQuery.isLoading) {
-      return <FullScreenSpinner label="Cargando aula…" />;
+      return <FullScreenSpinner label={t.classroom.loading} />;
     }
     if (structureQuery.isError || !structureQuery.data) {
       return <FullScreenError onRetry={() => void structureQuery.refetch()} />;
@@ -147,7 +150,7 @@ function ClassroomPageAuthed({
 
   if (!lessonId) {
     if (firstLessonQuery.isLoading) {
-      return <FullScreenSpinner label="Cargando aula…" />;
+      return <FullScreenSpinner label={t.classroom.loading} />;
     }
     if (firstLessonQuery.data) {
       return (
@@ -172,7 +175,7 @@ function ClassroomPageAuthed({
     if (firstLessonQuery.isSuccess && !firstLessonQuery.data) {
       return <NoLessonsState courseSlug={courseSlug} />;
     }
-    return <FullScreenSpinner label="Cargando aula…" />;
+    return <FullScreenSpinner label={t.classroom.loading} />;
   }
 
   return (
@@ -202,6 +205,7 @@ function ClassroomPageInner({
   previewOnly: boolean;
 }) {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const structureQuery = useCourseStructure(courseSlug);
   const lessonQuery = useLessonData({ courseSlug, lessonId });
 
@@ -310,9 +314,7 @@ function ClassroomPageInner({
       }
     } catch (err) {
       console.error('[aula] No se pudo marcar la lección como completada', err);
-      setCompleteError(
-        'No pudimos guardar tu avance. Revisa tu conexión o vuelve a iniciar sesión e inténtalo de nuevo.',
-      );
+      setCompleteError(t.classroom.completeError);
     }
   }
 
@@ -364,7 +366,7 @@ function ClassroomPageInner({
                 className="focus-ring shrink-0 rounded-md px-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100"
                 onClick={() => setCompleteError(null)}
               >
-                Cerrar
+                {t.common.close}
               </button>
             </div>
           ) : null}
@@ -374,7 +376,7 @@ function ClassroomPageInner({
             isError={lessonQuery.isError}
             onRetry={() => void lessonQuery.refetch()}
           />
-          <div className="border-t border-slate-200 bg-white px-3 py-3 lg:hidden">
+          <div className="border-t border-slate-200 bg-white px-3 py-3 xl:hidden">
             <LessonNavigation
               courseSlug={courseSlug}
               previousLesson={previous}
@@ -400,8 +402,8 @@ function ClassroomPageInner({
             previewOnly ? (
               <div className="p-4">
                 <EmptyState
-                  title="Mentor IA"
-                  description="El mentor está disponible cuando tienes acceso al curso completo."
+                  title={t.classroom.mentorTitle}
+                  description={t.classroom.mentorPreviewOnly}
                   compact
                 />
               </div>
@@ -453,12 +455,14 @@ function PreviewBanner({
   courseSlug: string;
   courseTitle: string;
 }) {
+  const { t } = useI18n();
   const requestUrl = buildAccessRequestUrl(courseTitle);
   return (
     <div className="mx-3 mt-3 flex flex-col gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900 sm:flex-row sm:items-center sm:justify-between">
       <span>
-        Estás viendo una <strong>lección de muestra</strong>. Para ver el curso
-        completo necesitas acceso.
+        {t.classroom.previewBefore}
+        <strong>{t.classroom.previewStrong}</strong>
+        {t.classroom.previewAfter}
       </span>
       <div className="flex shrink-0 gap-2">
         {requestUrl ? (
@@ -468,14 +472,14 @@ function PreviewBanner({
             rel="noreferrer"
             className="focus-ring inline-flex h-8 items-center rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white shadow-sm hover:bg-brand-700"
           >
-            Solicitar acceso
+            {t.courseDetail.requestAccess}
           </a>
         ) : null}
         <Link
           to={`/cursos/${courseSlug}`}
           className="focus-ring inline-flex h-8 items-center rounded-lg border border-brand-200 bg-white px-3 text-xs font-semibold text-brand-800 hover:bg-brand-50"
         >
-          Ver temario
+          {t.classroom.seeSyllabus}
         </Link>
       </div>
     </div>
@@ -491,13 +495,14 @@ function LockedLessonState({
   courseTitle: string;
   firstPreviewId?: string;
 }) {
+  const { t } = useI18n();
   const requestUrl = buildAccessRequestUrl(courseTitle);
   return (
     <div className="flex h-[100dvh] items-center justify-center bg-slate-50 p-6">
       <div className="max-w-md">
         <EmptyState
-          title="Esta lección es parte del curso completo"
-          description="Puedes ver las lecciones de muestra gratis. Para el resto del curso necesitas acceso."
+          title={t.classroom.lockedTitle}
+          description={t.classroom.lockedDescription}
         />
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           {firstPreviewId ? (
@@ -505,7 +510,7 @@ function LockedLessonState({
               to={`/aprender/${courseSlug}/${firstPreviewId}`}
               className="focus-ring inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
             >
-              Ver lección de muestra
+              {t.classroom.seePreviewLesson}
             </Link>
           ) : null}
           {requestUrl ? (
@@ -515,14 +520,14 @@ function LockedLessonState({
               rel="noreferrer"
               className="focus-ring inline-flex h-9 items-center rounded-lg bg-brand-600 px-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700"
             >
-              Solicitar acceso
+              {t.courseDetail.requestAccess}
             </a>
           ) : (
             <Link
               to={`/cursos/${courseSlug}`}
               className="focus-ring inline-flex h-9 items-center rounded-lg bg-brand-600 px-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700"
             >
-              Ver el curso
+              {t.classroom.seeCourse}
             </Link>
           )}
         </div>
@@ -532,25 +537,26 @@ function LockedLessonState({
 }
 
 function NoLessonsState({ courseSlug }: { courseSlug: string }) {
+  const { t } = useI18n();
   return (
     <div className="flex h-[100dvh] items-center justify-center bg-slate-50 p-6">
       <div className="max-w-md">
         <EmptyState
-          title="Este curso aún no tiene lecciones disponibles"
-          description="Estamos preparando el contenido. Vuelve pronto o revisa otros cursos del catálogo."
+          title={t.classroom.noLessonsTitle}
+          description={t.classroom.noLessonsDescription}
         />
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           <Link
             to={`/cursos/${courseSlug}`}
             className="focus-ring inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
           >
-            Ver ficha del curso
+            {t.classroom.seeCourseDetails}
           </Link>
           <Link
             to="/cursos"
             className="focus-ring inline-flex h-9 items-center rounded-lg bg-brand-600 px-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700"
           >
-            Ir al catálogo
+            {t.landing.goToCatalog}
           </Link>
         </div>
       </div>
@@ -559,11 +565,12 @@ function NoLessonsState({ courseSlug }: { courseSlug: string }) {
 }
 
 function FullScreenError({ onRetry }: { onRetry: () => void }) {
+  const { t } = useI18n();
   return (
     <div className="flex h-[100dvh] items-center justify-center bg-slate-50 p-6">
       <ErrorState
-        title="No pudimos cargar el aula"
-        description="Revisa tu conexión y vuelve a intentar."
+        title={t.classroom.loadError}
+        description={t.classroom.loadErrorDescription}
         onRetry={onRetry}
       />
     </div>

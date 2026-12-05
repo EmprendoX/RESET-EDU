@@ -3,6 +3,7 @@ import {
   Briefcase,
   FileText,
   Hash,
+  Languages,
   Sparkles,
 } from 'lucide-react';
 import type { Course } from '@/types/course';
@@ -11,6 +12,7 @@ import type { StudentBusinessProfile } from '@/types/business';
 import type { MentorMode } from '@/types/ai';
 import { Badge } from '@/components/ui/Badge';
 import { detectFileType } from '@/lib/files/fileType';
+import { useI18n } from '@/i18n';
 
 interface Props {
   course?: Course | null;
@@ -19,17 +21,8 @@ interface Props {
   mode: MentorMode;
 }
 
-const MODE_LABEL: Record<MentorMode, string> = {
-  class: 'Clase',
-  qna: 'Preguntas',
-  business_application: 'Aplicación al negocio',
-  summary: 'Resumen',
-  action_plan: 'Plan de acción',
-  exercise: 'Ejercicio',
-  evaluation: 'Evaluación',
-};
-
 export function AIContextChips({ course, lesson, business, mode }: Props) {
+  const { t, lang } = useI18n();
   const fileType = lesson
     ? detectFileType({
         fileType: lesson.file_type,
@@ -68,8 +61,14 @@ export function AIContextChips({ course, lesson, business, mode }: Props) {
       ) : null}
       <Badge tone="ai">
         <Sparkles className="h-3 w-3" aria-hidden />
-        Modo: {MODE_LABEL[mode]}
+        {t.mentor.modeChip(t.mentor.modes[mode])}
       </Badge>
+      {course && course.language !== lang ? (
+        <Badge tone="neutral">
+          <Languages className="h-3 w-3" aria-hidden />
+          {t.mentor.answersIn[course.language]}
+        </Badge>
+      ) : null}
     </div>
   );
 }

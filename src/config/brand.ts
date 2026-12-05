@@ -1,3 +1,5 @@
+import { DICTIONARIES, getI18n, type Lang } from '@/i18n';
+
 /**
  * Marca de la academia. Cada academia hecha con esta plantilla define su
  * nombre, logo, textos de portada y color con variables de entorno (Netlify);
@@ -13,6 +15,12 @@
  *   VITE_ACADEMY_CONTACT_URL   Para pedir acceso a cursos de pago: enlace de
  *                              WhatsApp (https://wa.me/52…), mailto: o una página
  *   VITE_ACADEMY_CURRENCY      Moneda de los precios (MXN por defecto)
+ *
+ * Los cuatro textos (DESCRIPTION, HERO_TITLE, HERO_SUBTITLE, HERO_BODY) son
+ * los de la versión en español. Para la versión en inglés se agrega `_EN`,
+ * p. ej. VITE_ACADEMY_HERO_TITLE_EN. Si una academia pone su texto en
+ * español pero no el `_EN`, en inglés se muestra el de español (mejor su
+ * propio texto que el de RESET EDU).
  */
 
 function text(raw: unknown, fallback: string): string {
@@ -36,25 +44,52 @@ const env = import.meta.env;
 export const brand = {
   name: text(env.VITE_ACADEMY_NAME, 'RESET EDU'),
   logoUrl: text(env.VITE_ACADEMY_LOGO_URL, '/Logot_Reset_Order.png'),
-  description: text(
-    env.VITE_ACADEMY_DESCRIPTION,
-    'Cursos prácticos con exámenes, apuntes y un mentor IA que te acompaña en cada lección.',
-  ),
-  heroTitle: text(env.VITE_ACADEMY_HERO_TITLE, 'Resetea la forma en la que aprendes.'),
-  heroSubtitle: text(
-    env.VITE_ACADEMY_HERO_SUBTITLE,
-    'Ordena tus ideas, enfoca tu energía y convierte cada curso en un plan de acción real.',
-  ),
-  heroBody: text(
-    env.VITE_ACADEMY_HERO_BODY,
-    'Cursos prácticos, herramientas simples y un mentor IA que te ayuda a entender, aplicar y avanzar paso a paso en tus proyectos.',
-  ),
   color: parseHexColor(env.VITE_ACADEMY_COLOR),
   contactUrl: safeContactUrl(env.VITE_ACADEMY_CONTACT_URL),
   currency: /^[A-Z]{3}$/.test(text(env.VITE_ACADEMY_CURRENCY, ''))
     ? text(env.VITE_ACADEMY_CURRENCY, 'MXN')
     : 'MXN',
 } as const;
+
+export interface BrandTexts {
+  description: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  heroBody: string;
+}
+
+// Escritas completas para que Vite las reemplace al compilar.
+const CUSTOM_TEXTS: Record<Lang, Record<keyof BrandTexts, unknown>> = {
+  es: {
+    description: env.VITE_ACADEMY_DESCRIPTION,
+    heroTitle: env.VITE_ACADEMY_HERO_TITLE,
+    heroSubtitle: env.VITE_ACADEMY_HERO_SUBTITLE,
+    heroBody: env.VITE_ACADEMY_HERO_BODY,
+  },
+  en: {
+    description: env.VITE_ACADEMY_DESCRIPTION_EN,
+    heroTitle: env.VITE_ACADEMY_HERO_TITLE_EN,
+    heroSubtitle: env.VITE_ACADEMY_HERO_SUBTITLE_EN,
+    heroBody: env.VITE_ACADEMY_HERO_BODY_EN,
+  },
+};
+
+/** Textos de portada de la academia en el idioma pedido. */
+export function getBrandTexts(lang: Lang): BrandTexts {
+  const keys: Array<keyof BrandTexts> = [
+    'description',
+    'heroTitle',
+    'heroSubtitle',
+    'heroBody',
+  ];
+  const out = {} as BrandTexts;
+  for (const k of keys) {
+    const own = text(CUSTOM_TEXTS[lang][k], '');
+    const spanish = text(CUSTOM_TEXTS.es[k], '');
+    out[k] = own || spanish || DICTIONARIES[lang].brand[k];
+  }
+  return out;
+}
 
 /** Solo https: o mailto:; cualquier otra cosa se ignora. */
 function safeContactUrl(raw: unknown): string | null {
@@ -74,10 +109,11 @@ function safeContactUrl(raw: unknown): string | null {
  */
 export function buildAccessRequestUrl(courseTitle: string): string | null {
   if (!brand.contactUrl) return null;
-  const message = `Hola, quiero acceso al curso "${courseTitle}".`;
+  const { t } = getI18n();
+  const message = t.access.requestMessage(courseTitle);
   const u = new URL(brand.contactUrl);
   if (u.protocol === 'mailto:') {
-    u.searchParams.set('subject', `Acceso al curso: ${courseTitle}`);
+    u.searchParams.set('subject', t.access.requestSubject(courseTitle));
     return u.toString();
   }
   if (u.hostname === 'wa.me' || u.hostname.endsWith('whatsapp.com')) {
@@ -89,7 +125,7 @@ export function buildAccessRequestUrl(courseTitle: string): string | null {
 /** Precio con formato de moneda, p. ej. "$1,500.00 MXN". */
 export function formatPrice(value: number): string {
   try {
-    const formatted = new Intl.NumberFormat('es-MX', {
+    const formatted = new Intl.NumberFormat(getI18n().locale, {
       style: 'currency',
       currency: brand.currency,
       currencyDisplay: 'narrowSymbol',

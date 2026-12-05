@@ -15,6 +15,8 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { buildLoginUrl } from '@/lib/auth/loginRedirect';
 import { brand } from '@/config/brand';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
+import { useI18n } from '@/i18n';
+import { LanguageSwitch } from '@/components/common/LanguageSwitch';
 
 function SectionTitle({
   title,
@@ -40,6 +42,7 @@ export function BusinessProfilePage() {
   const [searchParams] = useSearchParams();
   const isOnboarding = searchParams.get('onboarding') === '1';
   const { isAuthenticated, authReady } = useAuth();
+  const { t } = useI18n();
   const {
     profile,
     isLoading,
@@ -85,7 +88,7 @@ export function BusinessProfilePage() {
   }, [profile, reset]);
 
   if (!authReady) {
-    return <FullScreenSpinner label="Cargando sesión…" />;
+    return <FullScreenSpinner label={t.common.loadingSession} />;
   }
   if (!isAuthenticated) {
     if (isSupabaseConfigured()) {
@@ -117,7 +120,7 @@ export function BusinessProfilePage() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
         <ErrorState
-          title="No pudimos cargar tu perfil"
+          title={t.business.loadError}
           onRetry={() => void refetch()}
         />
       </div>
@@ -130,30 +133,32 @@ export function BusinessProfilePage() {
       : saveError instanceof Error
         ? saveError.message
         : saveError
-          ? 'No se pudo guardar.'
+          ? t.business.saveError
           : null;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-      <nav className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
-        <Link to="/" className="hover:text-slate-800">
-          Inicio
-        </Link>
-        <ChevronRight className="h-3 w-3" aria-hidden />
-        <Link to="/dashboard" className="hover:text-slate-800">
-          Dashboard
-        </Link>
-        <ChevronRight className="h-3 w-3" aria-hidden />
-        <span className="text-slate-800">Mi negocio</span>
-      </nav>
+      <div className="flex items-center justify-between gap-3">
+        <nav className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
+          <Link to="/" className="hover:text-slate-800">
+            {t.common.home}
+          </Link>
+          <ChevronRight className="h-3 w-3" aria-hidden />
+          <Link to="/dashboard" className="hover:text-slate-800">
+            {t.header.myClassroom}
+          </Link>
+          <ChevronRight className="h-3 w-3" aria-hidden />
+          <span className="text-slate-800">{t.business.breadcrumb}</span>
+        </nav>
+        <LanguageSwitch />
+      </div>
 
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Perfil de negocio
+          {t.business.title}
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Datos que usa el mentor IA para darte respuestas aplicadas a tu
-          caso.
+          {t.business.subtitle}
         </p>
       </div>
 
@@ -163,17 +168,16 @@ export function BusinessProfilePage() {
           role="status"
         >
           <div>
-            <p className="font-semibold">¡Bienvenido a {brand.name}!</p>
+            <p className="font-semibold">{t.business.welcome(brand.name)}</p>
             <p className="mt-1 text-xs text-brand-800">
-              Completa tu perfil de negocio para que el mentor IA aplique
-              cada lección a tu caso real. Solo te tomará un par de minutos.
+              {t.business.onboardingBody}
             </p>
           </div>
           <Link
             to="/dashboard"
             className="self-start whitespace-nowrap rounded-lg border border-brand-300 bg-white px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100 sm:self-auto"
           >
-            Saltar por ahora
+            {t.business.skip}
           </Link>
         </div>
       ) : null}
@@ -184,12 +188,12 @@ export function BusinessProfilePage() {
       >
         <div className="grid gap-4 md:grid-cols-2">
           <SectionTitle
-            title="General"
-            description="Identidad de tu proyecto o empresa."
+            title={t.business.generalTitle}
+            description={t.business.generalDescription}
           />
           <div className="md:col-span-2">
             <label className="block text-xs font-medium text-slate-600">
-              Nombre del negocio
+              {t.business.businessName}
             </label>
             <input
               className="focus-ring mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
@@ -203,7 +207,7 @@ export function BusinessProfilePage() {
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-600">
-              Industria / sector
+              {t.business.industry}
             </label>
             <input
               className="focus-ring mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
@@ -212,7 +216,7 @@ export function BusinessProfilePage() {
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-600">
-              País / mercado
+              {t.business.country}
             </label>
             <input
               className="focus-ring mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
@@ -221,7 +225,7 @@ export function BusinessProfilePage() {
           </div>
           <div className="md:col-span-2">
             <label className="block text-xs font-medium text-slate-600">
-              Modelo de negocio
+              {t.business.businessModel}
             </label>
             <textarea
               rows={2}
@@ -231,12 +235,12 @@ export function BusinessProfilePage() {
           </div>
 
           <SectionTitle
-            title="Cliente y mercado"
-            description="A quién sirves y cómo te diferencias."
+            title={t.business.customerTitle}
+            description={t.business.customerDescription}
           />
           <div className="md:col-span-2">
             <label className="block text-xs font-medium text-slate-600">
-              Cliente objetivo
+              {t.business.targetCustomer}
             </label>
             <textarea
               rows={3}
@@ -246,12 +250,12 @@ export function BusinessProfilePage() {
           </div>
 
           <SectionTitle
-            title="Objetivos"
-            description="Prioridades y fricciones actuales."
+            title={t.business.goalsTitle}
+            description={t.business.goalsDescription}
           />
           <div className="md:col-span-2">
             <label className="block text-xs font-medium text-slate-600">
-              Objetivo principal
+              {t.business.mainGoal}
             </label>
             <textarea
               rows={2}
@@ -261,7 +265,7 @@ export function BusinessProfilePage() {
           </div>
           <div className="md:col-span-2">
             <label className="block text-xs font-medium text-slate-600">
-              Reto principal
+              {t.business.mainChallenge}
             </label>
             <textarea
               rows={2}
@@ -271,25 +275,25 @@ export function BusinessProfilePage() {
           </div>
           <div className="md:col-span-2">
             <label className="block text-xs font-medium text-slate-600">
-              Etapa del negocio
+              {t.business.stage}
             </label>
             <input
               className="focus-ring mt-1 w-full max-w-md rounded-lg border border-slate-200 px-3 py-2 text-sm"
               {...register('current_stage')}
-              placeholder="p. ej. Idea, validación, crecimiento…"
+              placeholder={t.business.stagePlaceholder}
             />
           </div>
 
           <SectionTitle
-            title="Notas internas"
-            description="Contexto extra para el mentor (opcional)."
+            title={t.business.notesTitle}
+            description={t.business.notesDescription}
           />
           <div className="md:col-span-2">
             <textarea
               rows={4}
               className="focus-ring mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
               {...register('notes')}
-              placeholder="Equipo, herramientas, restricciones…"
+              placeholder={t.business.notesPlaceholder}
             />
           </div>
         </div>
@@ -303,10 +307,10 @@ export function BusinessProfilePage() {
             to="/dashboard"
             className="focus-ring inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
           >
-            Volver al dashboard
+            {t.business.back}
           </Link>
           <Button type="submit" loading={isSaving}>
-            Guardar perfil
+            {t.business.save}
           </Button>
         </div>
       </form>

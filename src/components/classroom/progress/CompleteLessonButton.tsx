@@ -1,5 +1,6 @@
 import { Check, CheckCircle2, ListChecks } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { useI18n } from '@/i18n';
 
 interface Props {
   isCompleted: boolean;
@@ -19,6 +20,7 @@ export function CompleteLessonButton({
   hideLabelOnMobile,
   requiresQuiz,
 }: Props) {
+  const { t } = useI18n();
   if (isCompleted) {
     return (
       <Button
@@ -28,7 +30,7 @@ export function CompleteLessonButton({
         leftIcon={<CheckCircle2 className="h-4 w-4 text-emerald-600" />}
       >
         <span className={hideLabelOnMobile ? 'hidden md:inline' : undefined}>
-          Lección completada
+          {t.classroom.lessonCompleted}
         </span>
       </Button>
     );
@@ -39,11 +41,11 @@ export function CompleteLessonButton({
         variant="outline"
         size={size}
         disabled
-        title="Esta lección se completa al aprobar el examen"
+        title={t.classroom.passQuizHint}
         leftIcon={<ListChecks className="h-4 w-4" />}
       >
         <span className={hideLabelOnMobile ? 'hidden md:inline' : undefined}>
-          Aprueba el examen
+          {t.classroom.passQuiz}
         </span>
       </Button>
     );
@@ -57,7 +59,7 @@ export function CompleteLessonButton({
       leftIcon={<Check className="h-4 w-4" />}
     >
       <span className={hideLabelOnMobile ? 'hidden md:inline' : undefined}>
-        Marcar completada
+        {t.classroom.markComplete}
       </span>
     </Button>
   );

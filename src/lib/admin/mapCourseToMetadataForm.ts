@@ -11,6 +11,7 @@ export function courseToMetadataFormValues(
     description: course.description,
     category: course.category,
     level: course.level,
+    language: course.language,
     cover_image_url: course.cover_image_url,
     structure_type: course.structure_type,
     status: course.status,

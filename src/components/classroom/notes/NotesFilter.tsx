@@ -1,6 +1,7 @@
 import { Pin, Sparkles, TextSelect, NotebookPen } from 'lucide-react';
 import type { NoteSource } from '@/types/notes';
 import { cn } from '@/lib/utils/cn';
+import { useI18n } from '@/i18n';
 
 export type NotesFilterValue =
   | 'all'
@@ -15,27 +16,27 @@ interface Props {
 
 const FILTERS: Array<{
   id: NotesFilterValue;
-  label: string;
   Icon?: typeof Pin;
 }> = [
-  { id: 'all', label: 'Todas' },
-  { id: 'pinned', label: 'Fijadas', Icon: Pin },
-  { id: 'manual', label: 'Manuales', Icon: NotebookPen },
-  { id: 'selection', label: 'Selección', Icon: TextSelect },
-  { id: 'ai', label: 'IA', Icon: Sparkles },
+  { id: 'all' },
+  { id: 'pinned', Icon: Pin },
+  { id: 'manual', Icon: NotebookPen },
+  { id: 'selection', Icon: TextSelect },
+  { id: 'ai', Icon: Sparkles },
 ];
 
 export function NotesFilter({ value, onChange, className }: Props) {
+  const { t } = useI18n();
   return (
     <div
       role="tablist"
-      aria-label="Filtros de notas"
+      aria-label={t.notes.filtersAria}
       className={cn(
         'scrollbar-thin flex gap-1.5 overflow-x-auto pb-1',
         className,
       )}
     >
-      {FILTERS.map(({ id, label, Icon }) => {
+      {FILTERS.map(({ id, Icon }) => {
         const isActive = id === value;
         return (
           <button
@@ -52,7 +53,7 @@ export function NotesFilter({ value, onChange, className }: Props) {
             )}
           >
             {Icon ? <Icon className="h-3 w-3" aria-hidden /> : null}
-            {label}
+            {t.notes.filters[id]}
           </button>
         );
       })}

@@ -12,6 +12,7 @@ import { NotesFilter, type NotesFilterValue } from './NotesFilter';
 import { QuickNoteButton } from './QuickNoteButton';
 import { useAuth } from '@/hooks/useAuth';
 import { nowIso, uid } from '@/lib/utils/time';
+import { useI18n } from '@/i18n';
 
 interface Props {
   courseId: string | undefined;
@@ -31,6 +32,7 @@ export function NotesPanel({ courseId, lessonId }: Props) {
   } = useNotes({ courseId, lessonId });
 
   const { user } = useAuth();
+  const { t } = useI18n();
 
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<NotesFilterValue>('all');
@@ -76,7 +78,7 @@ export function NotesPanel({ courseId, lessonId }: Props) {
       user_id: user.id,
       course_id: courseId,
       lesson_id: lessonId,
-      title: 'Nueva nota',
+      title: t.notes.newNote,
       content: '',
       tags: [],
       is_pinned: false,
@@ -106,8 +108,8 @@ export function NotesPanel({ courseId, lessonId }: Props) {
   if (isError) {
     return (
       <ErrorState
-        title="No pudimos cargar tus notas"
-        description="Hubo un problema leyendo tus notas. Intenta de nuevo."
+        title={t.notes.loadError}
+        description={t.notes.loadErrorDescription}
         onRetry={() => void refetch()}
       />
     );
@@ -117,7 +119,7 @@ export function NotesPanel({ courseId, lessonId }: Props) {
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2">
         <p className="text-sm font-semibold text-slate-800">
-          Mis notas
+          {t.notes.myNotes}
           <span className="ml-1 text-xs font-normal text-slate-400">
             · {notes.length}
           </span>
@@ -135,11 +137,11 @@ export function NotesPanel({ courseId, lessonId }: Props) {
           {visibleNotes.length === 0 ? (
             <EmptyState
               icon={NotebookPen}
-              title="Sin notas todavía"
+              title={t.notes.emptyTitle}
               description={
                 notes.length === 0
-                  ? 'Selecciona texto en la lección para guardarlo como nota, o crea una nueva.'
-                  : 'No hay notas que coincidan con tu búsqueda.'
+                  ? t.notes.emptyNoNotes
+                  : t.notes.emptyNoMatches
               }
               compact
             />
@@ -180,8 +182,8 @@ export function NotesPanel({ courseId, lessonId }: Props) {
           ) : (
             <EmptyState
               icon={NotebookPen}
-              title="Selecciona una nota para editar"
-              description="O crea una nueva con el botón de arriba."
+              title={t.notes.selectTitle}
+              description={t.notes.selectDescription}
               compact
             />
           )}

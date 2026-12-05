@@ -4,6 +4,8 @@ import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { mapAuthError } from '@/lib/auth/mapAuthError';
 import { Button } from '@/components/ui/Button';
 import { FullScreenSpinner } from '@/components/common';
+import { LanguageSwitch } from '@/components/common/LanguageSwitch';
+import { useI18n } from '@/i18n';
 
 const MIN_PASSWORD = 6;
 
@@ -26,6 +28,7 @@ function readLinkError(): string | null {
 export function ResetPasswordPage() {
   const navigate = useNavigate();
   const configured = isSupabaseConfigured();
+  const { t } = useI18n();
 
   const [status, setStatus] = useState<Status>('checking');
   const [password, setPassword] = useState('');
@@ -80,14 +83,14 @@ export function ResetPasswordPage() {
     return (
       <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12 text-center">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Restablecer contraseña
+          {t.auth.resetTitle}
         </h1>
         <p className="mt-2 text-sm text-slate-600">
-          La recuperación de contraseña no está disponible en modo demo.
+          {t.auth.resetDemoUnavailable}
         </p>
         <p className="mt-8 text-sm">
           <Link to="/" className="font-medium text-brand-600 hover:text-brand-700">
-            Volver al inicio
+            {t.common.backHome}
           </Link>
         </p>
       </main>
@@ -95,20 +98,18 @@ export function ResetPasswordPage() {
   }
 
   if (status === 'checking') {
-    return <FullScreenSpinner label="Verificando enlace…" />;
+    return <FullScreenSpinner label={t.auth.verifyingLink} />;
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrorMessage(null);
     if (password.length < MIN_PASSWORD) {
-      setErrorMessage(
-        `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`,
-      );
+      setErrorMessage(t.auth.passwordTooShort(MIN_PASSWORD));
       return;
     }
     if (password !== confirm) {
-      setErrorMessage('Las contraseñas no coinciden.');
+      setErrorMessage(t.auth.passwordsDontMatch);
       return;
     }
     const sb = getSupabase();
@@ -132,14 +133,17 @@ export function ResetPasswordPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
+      <div className="absolute right-4 top-4">
+        <LanguageSwitch />
+      </div>
       <div className="mb-8 text-center">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Nueva contraseña
+          {t.auth.newPasswordTitle}
         </h1>
         <p className="mt-2 text-sm text-slate-600">
           {status === 'invalid'
-            ? 'No pudimos validar tu enlace.'
-            : 'Elige una contraseña nueva para tu cuenta.'}
+            ? t.auth.linkInvalidSubtitle
+            : t.auth.choosePassword}
         </p>
       </div>
 
@@ -149,14 +153,13 @@ export function ResetPasswordPage() {
           role="alert"
         >
           <p>
-            El enlace de recuperación venció o ya se usó. Pide uno nuevo y ábrelo
-            desde el mismo dispositivo.
+            {t.auth.linkExpired}
           </p>
           <Link
             to="/forgot-password"
             className="mt-3 inline-block font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-950"
           >
-            Pedir un enlace nuevo
+            {t.auth.requestNewLink}
           </Link>
         </div>
       ) : status === 'done' ? (
@@ -164,14 +167,14 @@ export function ResetPasswordPage() {
           className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-sm text-emerald-900"
           role="status"
         >
-          <p className="font-medium">Contraseña actualizada.</p>
-          <p className="mt-1">Te llevamos a tu panel…</p>
+          <p className="font-medium">{t.auth.passwordUpdated}</p>
+          <p className="mt-1">{t.auth.redirectingToPanel}</p>
           <Button
             type="button"
             className="mt-4"
             onClick={() => navigate('/dashboard', { replace: true })}
           >
-            Ir a mi panel
+            {t.auth.goToPanel}
           </Button>
         </div>
       ) : (
@@ -193,7 +196,7 @@ export function ResetPasswordPage() {
                 htmlFor="reset-password"
                 className="mb-1 block text-xs font-medium text-slate-700"
               >
-                Nueva contraseña
+                {t.auth.newPassword}
               </label>
               <input
                 id="reset-password"
@@ -211,7 +214,7 @@ export function ResetPasswordPage() {
                 htmlFor="reset-password-confirm"
                 className="mb-1 block text-xs font-medium text-slate-700"
               >
-                Repite la contraseña
+                {t.auth.repeatPassword}
               </label>
               <input
                 id="reset-password-confirm"
@@ -230,7 +233,7 @@ export function ResetPasswordPage() {
               size="lg"
               loading={submitting}
             >
-              Guardar contraseña
+              {t.auth.savePassword}
             </Button>
           </form>
         </>
@@ -238,7 +241,7 @@ export function ResetPasswordPage() {
 
       <p className="mt-8 text-center text-sm text-slate-500">
         <Link to="/login" className="font-medium text-brand-600 hover:text-brand-700">
-          Volver a iniciar sesión
+          {t.auth.backToSignIn}
         </Link>
       </p>
     </main>

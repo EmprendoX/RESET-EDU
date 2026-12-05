@@ -230,6 +230,23 @@ export function AdminCourseMetadataForm({
           </select>
         </div>
 
+        <div>
+          <label className="block text-xs font-medium text-slate-600">
+            Idioma del curso
+          </label>
+          <select
+            className="focus-ring mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            {...register('language')}
+          >
+            <option value="es">Español</option>
+            <option value="en">Inglés</option>
+          </select>
+          <p className="mt-1 text-xs text-slate-500">
+            En qué idioma está hecho el curso. En el catálogo aparece con su
+            etiqueta ES o EN.
+          </p>
+        </div>
+
         <div className="md:col-span-2">
           <label className="block text-xs font-medium text-slate-600">
             Portada del curso

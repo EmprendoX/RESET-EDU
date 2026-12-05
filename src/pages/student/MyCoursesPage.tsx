@@ -9,6 +9,8 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { StudentCourseCatalog } from '@/components/student/StudentCourseCatalog';
 import { buildLoginUrl } from '@/lib/auth/loginRedirect';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
+import { useI18n } from '@/i18n';
+import { LanguageSwitch } from '@/components/common/LanguageSwitch';
 
 /**
  * App Map §8.2 — `/mis-cursos`. Lista solo cursos a los que el alumno
@@ -18,6 +20,7 @@ import { isSupabaseConfigured } from '@/lib/supabase/client';
 export function MyCoursesPage() {
   const location = useLocation();
   const { user, isAuthenticated, authReady } = useAuth();
+  const { t } = useI18n();
 
   const q = useQuery({
     queryKey: ['student', 'mis-cursos', user.id, user.role],
@@ -26,7 +29,7 @@ export function MyCoursesPage() {
   });
 
   if (!authReady) {
-    return <FullScreenSpinner label="Cargando sesión…" />;
+    return <FullScreenSpinner label={t.common.loadingSession} />;
   }
   if (!isAuthenticated) {
     if (isSupabaseConfigured()) {
@@ -52,7 +55,7 @@ export function MyCoursesPage() {
     return (
       <div className="mx-auto max-w-5xl px-4 py-10">
         <ErrorState
-          title="No pudimos cargar tus cursos"
+          title={t.myCourses.loadError}
           onRetry={() => void q.refetch()}
         />
       </div>
@@ -63,31 +66,33 @@ export function MyCoursesPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-8">
-      <nav className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
-        <Link to="/" className="hover:text-slate-800">
-          Inicio
-        </Link>
-        <ChevronRight className="h-3 w-3" aria-hidden />
-        <Link to="/dashboard" className="hover:text-slate-800">
-          Dashboard
-        </Link>
-        <ChevronRight className="h-3 w-3" aria-hidden />
-        <span className="text-slate-800">Mis cursos</span>
-      </nav>
+      <div className="flex items-center justify-between gap-3">
+        <nav className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
+          <Link to="/" className="hover:text-slate-800">
+            {t.common.home}
+          </Link>
+          <ChevronRight className="h-3 w-3" aria-hidden />
+          <Link to="/dashboard" className="hover:text-slate-800">
+            {t.header.myClassroom}
+          </Link>
+          <ChevronRight className="h-3 w-3" aria-hidden />
+          <span className="text-slate-800">{t.myCourses.title}</span>
+        </nav>
+        <LanguageSwitch />
+      </div>
 
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Mis cursos
+            {t.myCourses.title}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Los cursos a los que tienes acceso: los que te asignaron y los
-            gratuitos. ¿Buscas más?{' '}
+            {t.myCourses.subtitle}{' '}
             <Link
               to="/cursos"
               className="font-medium text-brand-600 hover:text-brand-700"
             >
-              Explora el catálogo
+              {t.myCourses.exploreCatalog}
             </Link>
             .
           </p>
@@ -97,14 +102,14 @@ export function MyCoursesPage() {
       <section className="space-y-3">
         {rows.length === 0 ? (
           <EmptyState
-            title="Aún no tienes cursos disponibles"
-            description="Aquí verás los cursos de pago a los que te den acceso y los cursos gratuitos publicados."
+            title={t.myCourses.emptyTitle}
+            description={t.myCourses.emptyDescription}
             action={
               <Link
                 to="/cursos"
                 className="focus-ring inline-flex h-9 items-center rounded-lg bg-brand-600 px-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700"
               >
-                Ver catálogo
+                {t.myCourses.seeCatalog}
               </Link>
             }
           />

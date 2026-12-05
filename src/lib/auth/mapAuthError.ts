@@ -1,4 +1,5 @@
 import type { AuthError } from '@supabase/supabase-js';
+import { getI18n } from '@/i18n';
 
 function isAuthError(e: unknown): e is AuthError {
   return (
@@ -10,10 +11,12 @@ function isAuthError(e: unknown): e is AuthError {
 }
 
 /**
- * Mensajes en español para errores típicos de Supabase Auth.
+ * Mensajes claros (en el idioma de la página) para errores típicos de
+ * Supabase Auth.
  */
 export function mapAuthError(error: unknown): string {
-  if (!error) return 'Ocurrió un error inesperado.';
+  const e = getI18n().t.authErrors;
+  if (!error) return e.unexpected;
 
   const msg = isAuthError(error)
     ? error.message
@@ -28,14 +31,14 @@ export function mapAuthError(error: unknown): string {
     lower.includes('invalid credentials') ||
     msg === 'Invalid login credentials'
   ) {
-    return 'Correo o contraseña incorrectos.';
+    return e.invalidCredentials;
   }
 
   if (
     lower.includes('email not confirmed') ||
     lower.includes('not confirmed')
   ) {
-    return 'Confirma tu correo antes de iniciar sesión.';
+    return e.emailNotConfirmed;
   }
 
   if (
@@ -43,36 +46,36 @@ export function mapAuthError(error: unknown): string {
     lower.includes('already been registered') ||
     lower.includes('already exists')
   ) {
-    return 'Ese correo ya está registrado. Inicia sesión o usa otro correo.';
+    return e.alreadyRegistered;
   }
 
   if (lower.includes('should be different from the old password')) {
-    return 'La nueva contraseña debe ser distinta de la anterior.';
+    return e.samePassword;
   }
 
   if (
     lower.includes('auth session missing') ||
     lower.includes('session_not_found')
   ) {
-    return 'Tu enlace venció. Pide uno nuevo desde "¿Olvidaste tu contraseña?".';
+    return e.linkExpired;
   }
 
   if (
     lower.includes('password') &&
     (lower.includes('weak') || lower.includes('short') || lower.includes('least'))
   ) {
-    return 'La contraseña no cumple los requisitos de seguridad. Usa una más larga.';
+    return e.weakPassword;
   }
 
   if (lower.includes('network') || lower.includes('fetch')) {
-    return 'Error de red. Revisa tu conexión e inténtalo de nuevo.';
+    return e.network;
   }
 
   if (lower.includes('rate limit') || lower.includes('too many')) {
-    return 'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
+    return e.rateLimit;
   }
 
   return msg.length > 0 && msg.length < 200
     ? msg
-    : 'No se pudo completar la operación. Inténtalo de nuevo.';
+    : e.generic;
 }
