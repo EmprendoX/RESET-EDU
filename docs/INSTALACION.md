@@ -13,7 +13,7 @@ Supabase **nuevo y exclusivo** para la academia: no compartas la base con otras 
 
 ## 2. Instalar la base de datos
 
-Las migraciones están en `supabase/migrations/` (001 → 012) y se aplican **en
+Las migraciones están en `supabase/migrations/` (001 → 013) y se aplican **en
 orden**. Opciones:
 
 - **Script (recomendado):** copia la URI de Postgres (Project Settings →
@@ -66,6 +66,8 @@ Desde ahí, los demás roles se cambian en **Admin → Usuarios**.
 | `VITE_ACADEMY_COLOR` | Color principal en hex, p. ej. `#0f766e` |
 | `VITE_ACADEMY_DESCRIPTION` | Descripción corta para buscadores |
 | `VITE_ACADEMY_HERO_TITLE` / `_SUBTITLE` / `_BODY` | Textos de la portada |
+| `VITE_ACADEMY_CONTACT_URL` | Botón «Solicitar acceso» en cursos de pago: `https://wa.me/52…`, `mailto:` o una página |
+| `VITE_ACADEMY_CURRENCY` | Moneda de los precios (`MXN` por defecto) |
 | `VITE_USE_MENTOR_API` | `true` para el mentor IA |
 | `SUPABASE_URL` | igual que `VITE_SUPABASE_URL` (solo servidor) |
 | `SUPABASE_SERVICE_ROLE_KEY` | service role key (**solo servidor, nunca en `VITE_*`**) |

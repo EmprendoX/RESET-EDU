@@ -20,6 +20,7 @@ Cómo instalar: ver [INSTALACION.md](INSTALACION.md) (`npm run db:install`).
 | `010_lesson_quizzes.sql` | Exámenes: preguntas, intentos, calificación en servidor |
 | `011_storage_course_covers.sql` | Bucket público `course-covers` para portadas (sin listado) |
 | `012_profiles_hardening.sql` | Primer superadmin desde SQL, correo protegido y sincronizado |
+| `013_course_outline_public.sql` | Temario completo visible en la ficha del curso (sin contenido) |
 
 ## Exámenes (010) en breve
 
@@ -30,6 +31,6 @@ Cómo instalar: ver [INSTALACION.md](INSTALACION.md) (`npm run db:install`).
 
 ## Probadas
 
-La instalación completa 001→012 se probó desde cero en un Postgres en memoria
+La instalación completa 001→013 se probó desde cero en un Postgres en memoria
 con imitaciones mínimas de Supabase (auth, storage, roles), incluyendo los
 permisos de exámenes, portadas y perfiles.

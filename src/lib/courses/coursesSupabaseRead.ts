@@ -238,10 +238,25 @@ export async function listPublishedCatalogFromSupabase(
   return rows;
 }
 
+/**
+ * Temario completo publicado (sin contenido) vía `get_course_outline`: lo ve
+ * cualquiera, aunque no tenga acceso al curso.
+ */
+export async function fetchCourseOutline(
+  sb: SupabaseClient,
+  slug: string,
+): Promise<Lesson[]> {
+  const { data, error } = await sb.rpc('get_course_outline', { p_slug: slug });
+  if (error) throw error;
+  return ((data ?? []) as unknown[]).map((row) =>
+    mapLessonRow({ ...asRecord(row), status: 'published', description: '' }),
+  );
+}
+
 export async function resolveAulaGateFromSupabase(
   sb: SupabaseClient,
   args: { userId: string; role: UserRole; courseSlug: string },
-): Promise<'allow' | 'not_found' | 'forbidden'> {
+): Promise<'allow' | 'not_found' | 'forbidden' | 'preview'> {
   const { data: courseRow, error } = await sb
     .from('courses')
     .select('id, status, is_free')
@@ -261,8 +276,18 @@ export async function resolveAulaGateFromSupabase(
   const hasAccess =
     Boolean(course.is_free) ||
     (await hasEnrollment(sb, args.userId, courseId));
-  if (!hasAccess) return 'forbidden';
-  return 'allow';
+  if (hasAccess) return 'allow';
+
+  // Sin acceso: si el curso tiene lecciones de muestra, puede verlas.
+  const { data: preview, error: previewErr } = await sb
+    .from('lessons')
+    .select('id')
+    .eq('course_id', courseId)
+    .eq('is_preview', true)
+    .eq('status', 'published')
+    .limit(1);
+  if (previewErr) throw previewErr;
+  return (preview ?? []).length > 0 ? 'preview' : 'forbidden';
 }
 
 async function fetchChildrenForCourse(

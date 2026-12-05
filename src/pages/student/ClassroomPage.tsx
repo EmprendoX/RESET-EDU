@@ -42,6 +42,9 @@ import { coursesRepo } from '@/lib/courses/coursesRepo';
 import type { AppUser } from '@/types/auth';
 import { buildLoginUrl } from '@/lib/auth/loginRedirect';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
+import { getOrderedLessons } from '@/lib/courses/orderLessons';
+import { buildAccessRequestUrl } from '@/config/brand';
+import type { CourseStructure } from '@/types/course';
 
 export function ClassroomPage() {
   const { courseSlug, lessonId } = useParams();
@@ -122,6 +125,26 @@ function ClassroomPageAuthed({
     return <Navigate to="/404" replace />;
   }
 
+  const previewOnly = gateQuery.data === 'preview';
+
+  if (!lessonId && previewOnly) {
+    if (structureQuery.isLoading) {
+      return <FullScreenSpinner label="Cargando aula…" />;
+    }
+    if (structureQuery.isError || !structureQuery.data) {
+      return <FullScreenError onRetry={() => void structureQuery.refetch()} />;
+    }
+    const firstPreview = getOrderedLessons(structureQuery.data).find(
+      (l) => l.is_preview && l.status === 'published',
+    );
+    if (firstPreview) {
+      return (
+        <Navigate to={`/aprender/${courseSlug}/${firstPreview.id}`} replace />
+      );
+    }
+    return <Navigate to={`/cursos/${courseSlug}`} replace />;
+  }
+
   if (!lessonId) {
     if (firstLessonQuery.isLoading) {
       return <FullScreenSpinner label="Cargando aula…" />;
@@ -156,22 +179,40 @@ function ClassroomPageAuthed({
     <ClassroomPageInner
       courseSlug={courseSlug}
       lessonId={lessonId}
+      previewOnly={previewOnly}
     />
   );
+}
+
+/** En modo muestra el aula solo incluye las lecciones de muestra. */
+function onlyPreviewLessons(s: CourseStructure): CourseStructure {
+  return {
+    ...s,
+    lessons: s.lessons.filter((l) => l.is_preview && l.status === 'published'),
+  };
 }
 
 function ClassroomPageInner({
   courseSlug,
   lessonId,
+  previewOnly,
 }: {
   courseSlug: string;
   lessonId: string;
+  previewOnly: boolean;
 }) {
   const navigate = useNavigate();
   const structureQuery = useCourseStructure(courseSlug);
   const lessonQuery = useLessonData({ courseSlug, lessonId });
 
-  const structure = structureQuery.data ?? null;
+  const structure = useMemo(() => {
+    const s = structureQuery.data ?? null;
+    return s && previewOnly ? onlyPreviewLessons(s) : s;
+  }, [structureQuery.data, previewOnly]);
+  const lockedLesson =
+    previewOnly &&
+    Boolean(structure) &&
+    !structure!.lessons.some((l) => l.id === lessonId);
   const lesson = lessonQuery.data?.lesson ?? null;
   const courseId = structure?.course.id;
 
@@ -249,6 +290,16 @@ function ClassroomPageInner({
     );
   }
 
+  if (lockedLesson && structure) {
+    return (
+      <LockedLessonState
+        courseSlug={courseSlug}
+        courseTitle={structure.course.title}
+        firstPreviewId={getOrderedLessons(structure)[0]?.id}
+      />
+    );
+  }
+
   async function handleComplete() {
     if (!lessonId) return;
     setCompleteError(null);
@@ -296,6 +347,12 @@ function ClassroomPageInner({
       }
       content={
         <LessonContentArea lesson={lesson} loading={lessonQuery.isLoading}>
+          {previewOnly && structure ? (
+            <PreviewBanner
+              courseSlug={courseSlug}
+              courseTitle={structure.course.title}
+            />
+          ) : null}
           {completeError ? (
             <div
               role="alert"
@@ -376,6 +433,91 @@ function ClassroomPageInner({
         </>
       }
     />
+  );
+}
+
+function PreviewBanner({
+  courseSlug,
+  courseTitle,
+}: {
+  courseSlug: string;
+  courseTitle: string;
+}) {
+  const requestUrl = buildAccessRequestUrl(courseTitle);
+  return (
+    <div className="mx-3 mt-3 flex flex-col gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900 sm:flex-row sm:items-center sm:justify-between">
+      <span>
+        Estás viendo una <strong>lección de muestra</strong>. Para ver el curso
+        completo necesitas acceso.
+      </span>
+      <div className="flex shrink-0 gap-2">
+        {requestUrl ? (
+          <a
+            href={requestUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="focus-ring inline-flex h-8 items-center rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white shadow-sm hover:bg-brand-700"
+          >
+            Solicitar acceso
+          </a>
+        ) : null}
+        <Link
+          to={`/cursos/${courseSlug}`}
+          className="focus-ring inline-flex h-8 items-center rounded-lg border border-brand-200 bg-white px-3 text-xs font-semibold text-brand-800 hover:bg-brand-50"
+        >
+          Ver temario
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function LockedLessonState({
+  courseSlug,
+  courseTitle,
+  firstPreviewId,
+}: {
+  courseSlug: string;
+  courseTitle: string;
+  firstPreviewId?: string;
+}) {
+  const requestUrl = buildAccessRequestUrl(courseTitle);
+  return (
+    <div className="flex h-[100dvh] items-center justify-center bg-slate-50 p-6">
+      <div className="max-w-md">
+        <EmptyState
+          title="Esta lección es parte del curso completo"
+          description="Puedes ver las lecciones de muestra gratis. Para el resto del curso necesitas acceso."
+        />
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {firstPreviewId ? (
+            <Link
+              to={`/aprender/${courseSlug}/${firstPreviewId}`}
+              className="focus-ring inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+            >
+              Ver lección de muestra
+            </Link>
+          ) : null}
+          {requestUrl ? (
+            <a
+              href={requestUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="focus-ring inline-flex h-9 items-center rounded-lg bg-brand-600 px-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700"
+            >
+              Solicitar acceso
+            </a>
+          ) : (
+            <Link
+              to={`/cursos/${courseSlug}`}
+              className="focus-ring inline-flex h-9 items-center rounded-lg bg-brand-600 px-3.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700"
+            >
+              Ver el curso
+            </Link>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 

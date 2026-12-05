@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { ImageUp } from 'lucide-react';
+import { uploadCourseCover } from '@/lib/storage/courseCoversRepo';
 import { useForm, type FieldPath } from 'react-hook-form';
 import { courseMetadataSchema } from '@/lib/admin/courseMetadataSchema';
 import type { CourseMetadataFormValues } from '@/types/admin';
@@ -13,6 +15,8 @@ export type CourseMetadataSaveResult =
 interface Props {
   defaultValues: CourseMetadataFormValues;
   onSubmit: (values: CourseMetadataFormValues) => Promise<CourseMetadataSaveResult>;
+  /** Para subir la portada (carpeta del curso en Storage). */
+  courseId?: string;
 }
 
 function SectionTitle({
@@ -42,6 +46,7 @@ function FieldError({ message }: { message?: string }) {
 export function AdminCourseMetadataForm({
   defaultValues,
   onSubmit,
+  courseId,
 }: Props) {
   const {
     register,
@@ -64,6 +69,35 @@ export function AdminCourseMetadataForm({
   >(null);
 
   const isFree = watch('is_free');
+  const coverUrl = watch('cover_image_url');
+  const coverInputRef = useRef<HTMLInputElement>(null);
+  const [coverUploading, setCoverUploading] = useState(false);
+  const [coverMessage, setCoverMessage] = useState<
+    { kind: 'ok' | 'error'; text: string } | null
+  >(null);
+
+  async function onCoverFile(file: File | undefined) {
+    if (!file || !courseId) return;
+    setCoverMessage(null);
+    setCoverUploading(true);
+    try {
+      const url = await uploadCourseCover(courseId, file);
+      setValue('cover_image_url', url, { shouldDirty: true });
+      clearErrors('cover_image_url');
+      setCoverMessage({
+        kind: 'ok',
+        text: 'Imagen lista. Pulsa «Guardar cambios» para aplicarla.',
+      });
+    } catch (e) {
+      setCoverMessage({
+        kind: 'error',
+        text: e instanceof Error ? e.message : 'No se pudo subir la imagen.',
+      });
+    } finally {
+      setCoverUploading(false);
+      if (coverInputRef.current) coverInputRef.current.value = '';
+    }
+  }
 
   async function submit(values: CourseMetadataFormValues) {
     setFormMessage(null);
@@ -198,17 +232,63 @@ export function AdminCourseMetadataForm({
 
         <div className="md:col-span-2">
           <label className="block text-xs font-medium text-slate-600">
-            Portada del curso (URL de la imagen)
+            Portada del curso
           </label>
-          <input
-            className="focus-ring mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-            placeholder="https://…"
-            {...register('cover_image_url')}
-          />
-          <p className="mt-1 text-xs text-slate-500">
-            Pega el enlace público de la imagen (debe empezar con https://).
-          </p>
-          <FieldError message={errors.cover_image_url?.message} />
+          <div className="mt-1 flex flex-col gap-3 sm:flex-row sm:items-start">
+            <div
+              className="h-24 w-40 shrink-0 rounded-lg border border-slate-200 bg-slate-100 bg-cover bg-center"
+              style={
+                coverUrl?.startsWith('https://')
+                  ? { backgroundImage: `url(${coverUrl})` }
+                  : undefined
+              }
+              aria-hidden
+            />
+            <div className="min-w-0 flex-1 space-y-2">
+              {courseId ? (
+                <>
+                  <input
+                    ref={coverInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={(e) => void onCoverFile(e.target.files?.[0])}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    loading={coverUploading}
+                    leftIcon={<ImageUp className="h-4 w-4" />}
+                    onClick={() => coverInputRef.current?.click()}
+                  >
+                    Subir imagen
+                  </Button>
+                </>
+              ) : null}
+              <input
+                className="focus-ring w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                placeholder="…o pega el enlace https:// de una imagen"
+                {...register('cover_image_url')}
+              />
+              <p className="text-xs text-slate-500">
+                JPG, PNG o WebP de hasta 5 MB. Recomendado: horizontal, 1600×900.
+              </p>
+              {coverMessage ? (
+                <p
+                  role="status"
+                  className={
+                    coverMessage.kind === 'ok'
+                      ? 'text-xs text-emerald-700'
+                      : 'text-xs text-rose-600'
+                  }
+                >
+                  {coverMessage.text}
+                </p>
+              ) : null}
+              <FieldError message={errors.cover_image_url?.message} />
+            </div>
+          </div>
         </div>
 
         <SectionTitle

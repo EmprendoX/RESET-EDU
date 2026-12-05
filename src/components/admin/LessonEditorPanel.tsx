@@ -303,7 +303,7 @@ export function LessonEditorPanel({ courseId, lessonId }: Props) {
         <div className="flex flex-col gap-2 md:col-span-2 md:flex-row md:items-center">
           <label className="flex items-center gap-2 text-sm text-slate-700">
             <input type="checkbox" {...register('is_preview')} />
-            Lección preview
+            Lección de muestra gratis (la puede ver quien no tiene acceso)
           </label>
           <div className="flex items-center gap-2 text-sm text-slate-700">
             <span className="text-xs font-medium text-slate-600">Estado</span>

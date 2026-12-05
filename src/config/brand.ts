@@ -10,6 +10,9 @@
  *   VITE_ACADEMY_HERO_SUBTITLE Frase debajo del título
  *   VITE_ACADEMY_HERO_BODY     Párrafo de apoyo
  *   VITE_ACADEMY_COLOR         Color principal en hex, p. ej. #0f766e
+ *   VITE_ACADEMY_CONTACT_URL   Para pedir acceso a cursos de pago: enlace de
+ *                              WhatsApp (https://wa.me/52…), mailto: o una página
+ *   VITE_ACADEMY_CURRENCY      Moneda de los precios (MXN por defecto)
  */
 
 function text(raw: unknown, fallback: string): string {
@@ -47,7 +50,55 @@ export const brand = {
     'Cursos prácticos, herramientas simples y un mentor IA que te ayuda a entender, aplicar y avanzar paso a paso en tus proyectos.',
   ),
   color: parseHexColor(env.VITE_ACADEMY_COLOR),
+  contactUrl: safeContactUrl(env.VITE_ACADEMY_CONTACT_URL),
+  currency: /^[A-Z]{3}$/.test(text(env.VITE_ACADEMY_CURRENCY, ''))
+    ? text(env.VITE_ACADEMY_CURRENCY, 'MXN')
+    : 'MXN',
 } as const;
+
+/** Solo https: o mailto:; cualquier otra cosa se ignora. */
+function safeContactUrl(raw: unknown): string | null {
+  const t = typeof raw === 'string' ? raw.trim() : '';
+  if (!t) return null;
+  try {
+    const u = new URL(t);
+    return u.protocol === 'https:' || u.protocol === 'mailto:' ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Enlace para pedir acceso a un curso. En WhatsApp y correo deja el mensaje
+ * escrito con el nombre del curso.
+ */
+export function buildAccessRequestUrl(courseTitle: string): string | null {
+  if (!brand.contactUrl) return null;
+  const message = `Hola, quiero acceso al curso "${courseTitle}".`;
+  const u = new URL(brand.contactUrl);
+  if (u.protocol === 'mailto:') {
+    u.searchParams.set('subject', `Acceso al curso: ${courseTitle}`);
+    return u.toString();
+  }
+  if (u.hostname === 'wa.me' || u.hostname.endsWith('whatsapp.com')) {
+    u.searchParams.set('text', message);
+  }
+  return u.toString();
+}
+
+/** Precio con formato de moneda, p. ej. "$1,500.00 MXN". */
+export function formatPrice(value: number): string {
+  try {
+    const formatted = new Intl.NumberFormat('es-MX', {
+      style: 'currency',
+      currency: brand.currency,
+      currencyDisplay: 'narrowSymbol',
+    }).format(value);
+    return `${formatted} ${brand.currency}`;
+  } catch {
+    return `${value} ${brand.currency}`;
+  }
+}
 
 const SHADES: Array<[shade: number, mix: number, toward: 'white' | 'black']> = [
   [50, 0.92, 'white'],

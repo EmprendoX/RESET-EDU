@@ -44,7 +44,7 @@ export function LessonAulaPreviewPanel({
           <AdminFileTypeBadge type={values.file_type ?? 'text'} />
           {values.is_preview ? (
             <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-900">
-              Preview
+              Muestra gratis
             </span>
           ) : null}
           <span

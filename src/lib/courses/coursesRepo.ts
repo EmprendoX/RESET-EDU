@@ -15,6 +15,7 @@ import { getOrderedLessons } from '@/lib/courses/orderLessons';
 import { env } from '@/config/env';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import {
+  fetchCourseOutline,
   fetchCourseStructureBySlug,
   fetchFirstLessonIdFromSupabase,
   fetchLessonByIdFromSupabase,
@@ -150,9 +151,29 @@ export const coursesRepo = {
     }
     if (structure.course.status !== 'published') return 'not_found';
     if (!studentHasAccessToCourse(args.userId, structure.course)) {
-      return 'forbidden';
+      const hasPreview = structure.lessons.some(
+        (l) => l.is_preview && l.status === 'published',
+      );
+      return hasPreview ? 'preview' : 'forbidden';
     }
     return 'allow';
+  },
+
+  /**
+   * Temario público: todas las lecciones publicadas (solo título, tipo,
+   * duración y ubicación), aunque el visitante no tenga acceso al curso.
+   */
+  async getCourseOutline(slug: string): Promise<Lesson[]> {
+    const sb = getSupabase();
+    if (isSupabaseConfigured() && env.useSupabaseData && sb) {
+      return fetchCourseOutline(sb, slug);
+    }
+    await randomDelay(60, 140);
+    const structure = getStructureBySlug(slug);
+    if (!structure || structure.course.status !== 'published') return [];
+    return structure.lessons
+      .filter((l) => l.status === 'published')
+      .map((l) => ({ ...l }));
   },
 
   async getCourseStructureBySlug(
@@ -210,7 +231,8 @@ export const coursesRepo = {
   },
 };
 
-export type AulaGateResult = 'allow' | 'not_found' | 'forbidden';
+/** `preview`: sin acceso al curso, pero puede ver sus lecciones de muestra. */
+export type AulaGateResult = 'allow' | 'not_found' | 'forbidden' | 'preview';
 
 function cloneStructure(s: CourseStructure): CourseStructure {
   return {

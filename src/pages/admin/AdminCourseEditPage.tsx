@@ -111,7 +111,7 @@ export function AdminCourseEditPage() {
             leftIcon={<Construction className="h-4 w-4" />}
             onClick={() => navigate(`/admin/cursos/${courseId}/builder`)}
           >
-            Abrir constructor
+            Editar temario
           </Button>
         </div>
       </div>
@@ -121,6 +121,7 @@ export function AdminCourseEditPage() {
       <AdminCourseMetadataForm
         defaultValues={courseToMetadataFormValues(structure.course)}
         onSubmit={onSave}
+        courseId={courseId}
       />
     </div>
   );

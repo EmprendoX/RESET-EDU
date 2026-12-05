@@ -34,7 +34,7 @@ export function AdminCourseListPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mt-1 text-sm text-slate-600">
-            Lista, filtros y acceso al constructor.
+            Crea cursos, arma su temario y publícalos.
           </p>
           <p className="mt-1 max-w-xl text-xs text-slate-500">
             Al crear un curso nuevo irás a sus datos (título, portada, precio).
@@ -157,7 +157,7 @@ export function AdminCourseListPage() {
                           to={`/admin/cursos/${row.id}/builder`}
                           className="text-xs font-semibold text-brand-600 hover:text-brand-700"
                         >
-                          Builder
+                          Temario
                         </Link>
                         <a
                           href={`/aprender/${row.slug}`}
@@ -165,7 +165,7 @@ export function AdminCourseListPage() {
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900"
                         >
-                          Preview
+                          Ver como alumno
                           <ExternalLink className="h-3 w-3" />
                         </a>
                       </div>
