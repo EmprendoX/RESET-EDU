@@ -13,7 +13,7 @@ Supabase **nuevo y exclusivo** para la academia: no compartas la base con otras 
 
 ## 2. Instalar la base de datos
 
-Las migraciones están en `supabase/migrations/` (001 → 013) y se aplican **en
+Las migraciones están en `supabase/migrations/` (001 → 014) y se aplican **en
 orden**. Opciones:
 
 - **Script (recomendado):** copia la URI de Postgres (Project Settings →
@@ -86,5 +86,5 @@ Después de cambiar variables, vuelve a desplegar el sitio.
 ## Reglas para cambios futuros de la base
 
 - No edites una migración que ya se aplicó en producción: crea una nueva con el
-  siguiente número (`013_…sql`).
+  siguiente número (`015_…sql`).
 - Antes de aplicar en producción, prueba la instalación completa desde cero.

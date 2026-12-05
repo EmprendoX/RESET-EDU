@@ -21,6 +21,7 @@ Cómo instalar: ver [INSTALACION.md](INSTALACION.md) (`npm run db:install`).
 | `011_storage_course_covers.sql` | Bucket público `course-covers` para portadas (sin listado) |
 | `012_profiles_hardening.sql` | Primer superadmin desde SQL, correo protegido y sincronizado |
 | `013_course_outline_public.sql` | Temario completo visible en la ficha del curso (sin contenido) |
+| `014_revoke_internal_functions.sql` | Funciones internas (alta de usuario, conteo de lecciones) fuera de la API |
 
 ## Exámenes (010) en breve
 
@@ -31,6 +32,9 @@ Cómo instalar: ver [INSTALACION.md](INSTALACION.md) (`npm run db:install`).
 
 ## Probadas
 
-La instalación completa 001→013 se probó desde cero en un Postgres en memoria
+2026-12-05: instalada 001→014 en el proyecto nuevo de la academia
+(`xtjnlucazzlvjywngyfu`), con prueba real de examen que se deshizo al final.
+
+La instalación completa 001→014 se probó desde cero en un Postgres en memoria
 con imitaciones mínimas de Supabase (auth, storage, roles), incluyendo los
 permisos de exámenes, portadas y perfiles.
