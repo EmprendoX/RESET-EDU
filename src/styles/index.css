@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 @layer base {
-  /* Color principal (RESET EDU). Se reemplaza si hay VITE_ACADEMY_COLOR. */
+  /* Color principal (RexSite Academy). Se reemplaza si hay VITE_ACADEMY_COLOR. */
   :root {
     --brand-50: 238 244 255;
     --brand-100: 219 231 255;

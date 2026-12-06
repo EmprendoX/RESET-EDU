@@ -3,7 +3,7 @@ import { DICTIONARIES, getI18n, type Lang } from '@/i18n';
 /**
  * Marca de la academia. Cada academia hecha con esta plantilla define su
  * nombre, logo, textos de portada y color con variables de entorno (Netlify);
- * si no se definen, se usan los valores de RESET EDU.
+ * si no se definen, se usan los valores de RexSite Academy.
  *
  *   VITE_ACADEMY_NAME          Nombre visible (título de la pestaña, encabezados)
  *   VITE_ACADEMY_LOGO_URL      Logo de la portada (URL https o ruta en /public)
@@ -20,7 +20,7 @@ import { DICTIONARIES, getI18n, type Lang } from '@/i18n';
  * los de la versión en español. Para la versión en inglés se agrega `_EN`,
  * p. ej. VITE_ACADEMY_HERO_TITLE_EN. Si una academia pone su texto en
  * español pero no el `_EN`, en inglés se muestra el de español (mejor su
- * propio texto que el de RESET EDU).
+ * propio texto que el de RexSite Academy).
  */
 
 function text(raw: unknown, fallback: string): string {
@@ -42,8 +42,8 @@ export function parseHexColor(raw: unknown): [number, number, number] | null {
 const env = import.meta.env;
 
 export const brand = {
-  name: text(env.VITE_ACADEMY_NAME, 'RESET EDU'),
-  logoUrl: text(env.VITE_ACADEMY_LOGO_URL, '/Logot_Reset_Order.png'),
+  name: text(env.VITE_ACADEMY_NAME, 'RexSite Academy'),
+  logoUrl: text(env.VITE_ACADEMY_LOGO_URL, '/brand/rexsite-logo.png'),
   color: parseHexColor(env.VITE_ACADEMY_COLOR),
   contactUrl: safeContactUrl(env.VITE_ACADEMY_CONTACT_URL),
   currency: /^[A-Z]{3}$/.test(text(env.VITE_ACADEMY_CURRENCY, ''))

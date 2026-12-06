@@ -77,7 +77,11 @@ export function LandingPage() {
       ) : null}
 
       <section className="flex flex-col items-center gap-6 pt-8 text-center">
-        <img src={brand.logoUrl} alt={brand.name} className="h-20 w-auto" />
+        <img
+          src={brand.logoUrl}
+          alt={brand.name}
+          className="h-12 w-auto max-w-full object-contain sm:h-14"
+        />
         <h1 className="text-balance text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">
           {texts.heroTitle}
         </h1>
