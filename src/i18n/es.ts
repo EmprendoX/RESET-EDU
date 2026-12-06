@@ -47,12 +47,12 @@ export const es = {
   /** Textos de portada por defecto (si la academia no define los suyos). */
   brand: {
     description:
-      'Cursos prácticos con exámenes, apuntes y un mentor IA que te acompaña en cada lección.',
-    heroTitle: 'Resetea la forma en la que aprendes.',
+      'Cursos gratis de marketing inmobiliario de RexSite: la estrategia paso a paso, guías prácticas y un mentor con IA.',
+    heroTitle: 'Convierte tu marketing inmobiliario en clientes.',
     heroSubtitle:
-      'Ordena tus ideas, enfoca tu energía y convierte cada curso en un plan de acción real.',
+      'Aprende paso a paso la estrategia que usamos en RexSite para atraer compradores y vendedores.',
     heroBody:
-      'Cursos prácticos, herramientas simples y un mentor IA que te ayuda a entender, aplicar y avanzar paso a paso en tus proyectos.',
+      'Cursos gratis con guías prácticas, exámenes cortos y un mentor con IA que aplica cada lección a tu mercado y a tu negocio.',
   },
 
   header: {
@@ -85,7 +85,7 @@ export const es = {
     features: [
       {
         title: 'Cursos prácticos',
-        body: 'Video, PDF, presentaciones y texto, organizados por capítulos para que avances a tu ritmo.',
+        body: 'Clases claras, presentaciones en PDF y guías paso a paso para aplicarlo en tu mercado, a tu ritmo.',
       },
       {
         title: 'Mentor IA',
@@ -210,9 +210,11 @@ export const es = {
     signInTitle: 'Iniciar sesión',
     signUpTitle: 'Crear cuenta',
     signInSubtitle: 'Accede con tu correo y contraseña.',
-    signUpSubtitle: 'Regístrate con correo y contraseña.',
+    signUpSubtitle: 'Crea tu cuenta gratis para entrar a los cursos.',
     signInTab: 'Entrar',
     signUpTab: 'Crear cuenta',
+    fullName: 'Nombre completo',
+    nameRequired: 'Escribe tu nombre.',
     email: 'Correo',
     password: 'Contraseña',
     signInButton: 'Entrar',

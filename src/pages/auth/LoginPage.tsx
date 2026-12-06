@@ -7,6 +7,7 @@ import {
 } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { env } from '@/config/env';
+import { brand } from '@/config/brand';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { getSafeNextParam } from '@/lib/auth/loginRedirect';
 import { mapAuthError } from '@/lib/auth/mapAuthError';
@@ -28,6 +29,7 @@ export function LoginPage() {
   const [mode, setMode] = useState<Mode>(() =>
     searchParams.get('registro') === '1' ? 'signup' : 'signin',
   );
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [infoMessage, setInfoMessage] = useState<string | null>(() =>
@@ -59,6 +61,9 @@ export function LoginPage() {
   }
 
   function validateForm(): string | null {
+    if (mode === 'signup' && fullName.trim().length < 2) {
+      return t.auth.nameRequired;
+    }
     const e = email.trim();
     if (!e || !e.includes('@')) {
       return t.auth.invalidEmail;
@@ -121,7 +126,11 @@ export function LoginPage() {
       const { data, error } = await sb.auth.signUp({
         email: email.trim(),
         password,
-        options: { emailRedirectTo: redirect },
+        // El nombre llega al perfil del alumno (trigger handle_new_user).
+        options: {
+          emailRedirectTo: redirect,
+          data: { full_name: fullName.trim() },
+        },
       });
       if (error) {
         setErrorMessage(mapAuthError(error));
@@ -169,6 +178,9 @@ export function LoginPage() {
         <LanguageSwitch />
       </div>
       <div className="mb-8 text-center">
+        <Link to="/" className="mb-6 inline-block" aria-label={brand.name}>
+          <img src={brand.logoUrl} alt={brand.name} className="mx-auto h-10 w-auto" />
+        </Link>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           {mode === 'signin' ? t.auth.signInTitle : t.auth.signUpTitle}
         </h1>
@@ -232,6 +244,27 @@ export function LoginPage() {
         onSubmit={mode === 'signin' ? handleSignIn : handleSignUp}
         className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
       >
+        {mode === 'signup' ? (
+          <div>
+            <label
+              htmlFor="login-name"
+              className="mb-1 block text-xs font-medium text-slate-700"
+            >
+              {t.auth.fullName}
+            </label>
+            <input
+              id="login-name"
+              type="text"
+              autoComplete="name"
+              value={fullName}
+              onChange={(ev) => setFullName(ev.target.value)}
+              className="focus-ring w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 shadow-sm"
+              required
+              minLength={2}
+              maxLength={120}
+            />
+          </div>
+        ) : null}
         <div>
           <label
             htmlFor="login-email"

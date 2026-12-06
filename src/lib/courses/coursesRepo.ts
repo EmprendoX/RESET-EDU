@@ -89,12 +89,17 @@ export const coursesRepo = {
 
   /**
    * Cursos publicados con `is_featured = true`. Usado por la homepage (FR-001).
+   * Si ninguno está marcado como destacado, devuelve los publicados (gratis
+   * primero) para que la portada nunca se vea vacía.
    * Si Supabase no está conectado, filtra el store local.
    */
   async listFeaturedSummaries(limit = 6): Promise<PublishedCourseSummary[]> {
     const all = await this.listPublishedSummaries();
     const featured = all.filter((c) => c.is_featured === true);
-    return featured.slice(0, Math.max(0, limit));
+    const list = featured.length
+      ? featured
+      : [...all].sort((a, b) => Number(b.is_free === true) - Number(a.is_free === true));
+    return list.slice(0, Math.max(0, limit));
   },
 
   /** Catálogo publicado con `hasAccess` para el aula; accesibles primero, luego por título. */

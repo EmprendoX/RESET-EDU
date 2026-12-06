@@ -20,7 +20,7 @@ import { sortByLanguageFirst } from '@/lib/courses/sortByLanguage';
 /**
  * FR-001 — Homepage. Hero + cursos destacados + CTAs.
  * Los destacados vienen de Supabase (`is_featured = true`); si no hay, se
- * muestra un empty state para no romper el layout.
+ * muestran los cursos publicados, y solo sin cursos aparece el empty state.
  */
 export function LandingPage() {
   const navigate = useNavigate();

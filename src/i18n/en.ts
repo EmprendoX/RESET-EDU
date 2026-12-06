@@ -38,12 +38,12 @@ export const en: Dictionary = {
 
   brand: {
     description:
-      'Hands-on courses with quizzes, notes and an AI mentor that guides you through every lesson.',
-    heroTitle: 'Reset the way you learn.',
+      'Free real estate marketing courses from RexSite: the step-by-step strategy, hands-on guides and an AI mentor.',
+    heroTitle: 'Turn your real estate marketing into clients.',
     heroSubtitle:
-      'Organize your ideas, focus your energy and turn every course into a real action plan.',
+      'Learn, step by step, the strategy we use at RexSite to attract buyers and sellers.',
     heroBody:
-      'Hands-on courses, simple tools and an AI mentor that helps you understand, apply and move forward step by step on your projects.',
+      'Free courses with hands-on guides, short quizzes and an AI mentor that applies every lesson to your market and your business.',
   },
 
   header: {
@@ -76,7 +76,7 @@ export const en: Dictionary = {
     features: [
       {
         title: 'Hands-on courses',
-        body: 'Video, PDF, slides and text, organized into chapters so you can learn at your own pace.',
+        body: 'Clear lessons, PDF slides and step-by-step guides to apply it in your market, at your own pace.',
       },
       {
         title: 'AI mentor',
@@ -201,9 +201,11 @@ export const en: Dictionary = {
     signInTitle: 'Sign in',
     signUpTitle: 'Create account',
     signInSubtitle: 'Use your email and password.',
-    signUpSubtitle: 'Sign up with your email and a password.',
+    signUpSubtitle: 'Create your free account to start the courses.',
     signInTab: 'Sign in',
     signUpTab: 'Create account',
+    fullName: 'Full name',
+    nameRequired: 'Enter your name.',
     email: 'Email',
     password: 'Password',
     signInButton: 'Sign in',

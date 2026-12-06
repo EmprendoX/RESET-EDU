@@ -48,7 +48,12 @@ export function CourseCatalogPage() {
   const [languageChoice, setLanguageChoice] = useState<LanguageFilter | null>(
     null,
   );
-  const language: LanguageFilter = languageChoice ?? lang;
+  // Si todavía no hay cursos en el idioma de la página, se muestran todos
+  // para que el catálogo nunca aparezca vacío la primera vez.
+  const rows = q.data ?? [];
+  const pageLangHasCourses = rows.some((c) => (c.language ?? 'es') === lang);
+  const language: LanguageFilter =
+    languageChoice ?? (rows.length > 0 && !pageLangHasCourses ? 'all' : lang);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
